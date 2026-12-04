@@ -1,0 +1,337 @@
+name: HSMART Pinned Security Baseline (HSO-EFR-001)
+
+on:
+  push:
+    branches:
+      - hso/efr-001-security-baseline-26bf979-20261205
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hsmart-security-baseline-26bf979-20261205
+  cancel-in-progress: false
+
+jobs:
+  baseline:
+    name: Scan exact pinned HSMART commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TARGET_REPOSITORY: hsaidno-cpu/HSMART
+      TARGET_SHA: 26bf979401499b503fc33f1dbe3247f495ad5659
+      EXPECTED_TREE_SHA: 3b24fc8c93c8a72ab5ce8724b170a05a015e8428
+      GITHUB_AUTH_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Install checksum-pinned security executables and scan pinned source
+        id: baseline
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          ROOT="${RUNNER_TEMP}/hsmart-security-baseline"
+          BIN="${ROOT}/bin"
+          RAW="${ROOT}/raw"
+          REPORT="${ROOT}/report"
+          TOOLKIT="${ROOT}/toolkit/bin"
+          TARGET="${RUNNER_TEMP}/hsmart-pinned-source"
+          mkdir -p "$BIN" "$RAW" "$REPORT/reports" "$REPORT/tool-versions" "$REPORT/exitcodes" "$TOOLKIT"
+
+          printf 'execution_started_utc=%s\n' "$(date -u +%FT%TZ)" > "$REPORT/execution.properties"
+          printf 'target_repository=%s\n' "$TARGET_REPOSITORY" >> "$REPORT/execution.properties"
+          printf 'target_sha=%s\n' "$TARGET_SHA" >> "$REPORT/execution.properties"
+          printf 'workflow_commit_sha=%s\n' "$GITHUB_SHA" >> "$REPORT/execution.properties"
+          printf 'runner=%s\n' "$(uname -a)" >> "$REPORT/execution.properties"
+
+          # Fetch the exact historical commit, not the temporary workflow branch head.
+          git init -q "$TARGET"
+          git -C "$TARGET" remote add origin "https://github.com/${TARGET_REPOSITORY}.git"
+          if git -C "$TARGET" fetch --no-tags --depth=1 origin "$TARGET_SHA" >"$RAW/git-fetch.stdout" 2>"$RAW/git-fetch.stderr"; then
+            git -C "$TARGET" checkout --detach "$TARGET_SHA" >/dev/null 2>&1
+          else
+            printf 'SOURCE_CHECKOUT=FAILED\n' > "$REPORT/source-status.txt"
+          fi
+
+          SOURCE_STATUS=FAILED
+          ACTUAL_TREE_SHA=UNKNOWN
+          if [[ "$(git -C "$TARGET" rev-parse HEAD 2>/dev/null || true)" == "$TARGET_SHA" ]]; then
+            ACTUAL_TREE_SHA="$(git -C "$TARGET" rev-parse 'HEAD^{tree}')"
+            if [[ "$ACTUAL_TREE_SHA" == "$EXPECTED_TREE_SHA" ]]; then
+              SOURCE_STATUS=PASS
+            else
+              SOURCE_STATUS=TREE_SHA_MISMATCH
+            fi
+          fi
+          printf 'SOURCE_CHECKOUT=%s\n' "$SOURCE_STATUS" > "$REPORT/source-status.txt"
+          printf 'actual_tree_sha=%s\n' "$ACTUAL_TREE_SHA" >> "$REPORT/execution.properties"
+          if [[ "$SOURCE_STATUS" != PASS ]]; then
+            echo "Pinned source checkout or tree verification failed." >&2
+          fi
+
+          # Archive digests are pinned to the official release assets recorded in the EFR toolkit manifest.
+          download_tool() {
+            local name="$1" version="$2" url="$3" expected_sha="$4" version_arg="$5"
+            local archive="${ROOT}/${name}.tar.gz"
+            local extract="${ROOT}/extract-${name}"
+            local extracted binary version_output binary_sha
+
+            mkdir -p "$extract"
+            if ! curl --fail --location --silent --show-error --retry 3 --retry-all-errors --connect-timeout 20 --max-time 900 "$url" --output "$archive" 2>"$RAW/${name}-download.stderr"; then
+              printf '%s\t%s\tNOT_INSTALLED\tDOWNLOAD_FAILED\n' "$name" "$version" >> "$REPORT/toolchain-status.tsv"
+              return 1
+            fi
+            if ! printf '%s  %s\n' "$expected_sha" "$archive" | sha256sum --check --status; then
+              printf '%s\t%s\tNOT_INSTALLED\tARCHIVE_SHA256_MISMATCH\n' "$name" "$version" >> "$REPORT/toolchain-status.tsv"
+              return 1
+            fi
+            if ! tar -xzf "$archive" -C "$extract" 2>"$RAW/${name}-extract.stderr"; then
+              printf '%s\t%s\tNOT_INSTALLED\tEXTRACTION_FAILED\n' "$name" "$version" >> "$REPORT/toolchain-status.tsv"
+              return 1
+            fi
+            extracted="$(find "$extract" -type f -name "$name" -perm /111 -print -quit)"
+            if [[ -z "$extracted" ]]; then
+              printf '%s\t%s\tNOT_INSTALLED\tEXECUTABLE_NOT_FOUND\n' "$name" "$version" >> "$REPORT/toolchain-status.tsv"
+              return 1
+            fi
+            install -m 0755 "$extracted" "$BIN/$name"
+            case "$name" in
+              gitleaks) version_output="$("$BIN/$name" version 2>&1 || true)" ;;
+              syft) version_output="$("$BIN/$name" version 2>&1 || true)" ;;
+              *) version_output="$("$BIN/$name" "$version_arg" 2>&1 || true)" ;;
+            esac
+            printf '%s\n' "$version_output" > "$REPORT/tool-versions/$name.txt"
+            if ! grep -Fq "$version" "$REPORT/tool-versions/$name.txt"; then
+              rm -f "$BIN/$name"
+              printf '%s\t%s\tNOT_INSTALLED\tVERSION_MISMATCH\n' "$name" "$version" >> "$REPORT/toolchain-status.tsv"
+              return 1
+            fi
+            binary_sha="$(sha256sum "$BIN/$name" | awk '{print $1}')"
+            cp "$BIN/$name" "$TOOLKIT/$name"
+            printf '%s\t%s\tINSTALLED_AND_VERSION_VERIFIED\t%s\t%s\n' "$name" "$version" "$expected_sha" "$binary_sha" >> "$REPORT/toolchain-status.tsv"
+            return 0
+          }
+
+          : > "$REPORT/toolchain-status.tsv"
+          download_tool trivy 0.77.0             https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz             c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 --version || true
+          download_tool gitleaks 8.30.1             https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz             551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb version || true
+          download_tool syft 1.57.2             https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz             ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b version || true
+          download_tool zizmor 1.33.1             https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz             3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43 --version || true
+          download_tool scorecard 5.7.0             https://github.com/ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_amd64.tar.gz             3b08ec0a8681806c3e744ec9210742a502c7d66f06f25523b70f7128738235d3 --version || true
+
+          cp "$REPORT/toolchain-status.tsv" "$REPORT/toolkit/"
+          cp "$REPORT/tool-versions/"*.txt "$REPORT/toolkit/" 2>/dev/null || true
+          cp "$REPORT/execution.properties" "$REPORT/toolkit/"
+
+          # Scans run against the verified detached checkout. Non-zero scanner exit codes
+          # are preserved: some tools use them to signal findings rather than execution failure.
+          run_file_report() {
+            local name="$1" report_path="$2"
+            shift 2
+            if [[ ! -x "$BIN/$name" ]]; then
+              printf 'NOT_RUN\n' > "$REPORT/exitcodes/$name.txt"
+              return
+            fi
+            "$@" >"$RAW/$name.stdout" 2>"$RAW/$name.stderr"
+            local rc=$?
+            printf '%s\n' "$rc" > "$REPORT/exitcodes/$name.txt"
+            if [[ -s "$report_path" ]] && python3 -m json.tool "$report_path" >/dev/null 2>&1; then
+              printf 'REPORT_VALID\n' > "$REPORT/exitcodes/$name.report-status.txt"
+            else
+              printf 'REPORT_MISSING_OR_INVALID\n' > "$REPORT/exitcodes/$name.report-status.txt"
+            fi
+          }
+
+          if [[ "$SOURCE_STATUS" == PASS ]]; then
+            if [[ -x "$BIN/trivy" ]]; then
+              run_file_report trivy "$RAW/trivy.json" "$BIN/trivy" fs                 --cache-dir "$ROOT/trivy-cache"                 --scanners vuln,misconfig,secret,license                 --format json --output "$RAW/trivy.json"                 --skip-dirs "$TARGET/.git" "$TARGET"
+            fi
+            if [[ -x "$BIN/gitleaks" ]]; then
+              run_file_report gitleaks "$RAW/gitleaks.json" "$BIN/gitleaks" dir "$TARGET"                 --redact=100 --no-banner --report-format json --report-path "$RAW/gitleaks.json"
+            fi
+            if [[ -x "$BIN/syft" ]]; then
+              run_file_report syft "$RAW/syft-sbom.cdx.json" "$BIN/syft" "dir:$TARGET"                 -o "cyclonedx-json=$RAW/syft-sbom.cdx.json"
+            fi
+            if [[ -x "$BIN/zizmor" ]]; then
+              run_file_report zizmor "$RAW/zizmor.json" "$BIN/zizmor"                 --format=json-v1 "$TARGET/.github/workflows"
+            fi
+            if [[ -x "$BIN/scorecard" ]]; then
+              run_file_report scorecard-local "$RAW/scorecard-local.json" "$BIN/scorecard"                 --local="$TARGET" --format json --show-details
+              # Remote Scorecard is supplemental repository metadata, not a commit-pinned result.
+              run_file_report scorecard-repository "$RAW/scorecard-repository.json" "$BIN/scorecard"                 --repo=github.com/hsaidno-cpu/HSMART --format json --show-details
+            fi
+          else
+            for name in trivy gitleaks syft zizmor scorecard-local scorecard-repository; do
+              printf 'BLOCKED_SOURCE_CHECKOUT\n' > "$REPORT/exitcodes/$name.txt"
+              printf 'NOT_RUN\n' > "$REPORT/exitcodes/$name.report-status.txt"
+            done
+          fi
+
+          # Preserve findings while redacting source snippets and secret-bearing values from
+          # artifacts. Raw report/log digests remain in the manifest for integrity checking.
+          python3 - "$RAW" "$REPORT" <<'PY'
+          import hashlib, json, pathlib, sys
+          raw = pathlib.Path(sys.argv[1])
+          report = pathlib.Path(sys.argv[2]) / "reports"
+          report.mkdir(parents=True, exist_ok=True)
+          sensitive = {"secret", "match", "line", "code", "snippet", "sourcecode", "raw"}
+          digests = {}
+          for path in sorted(raw.glob("*.json")):
+              try:
+                  original = path.read_bytes()
+                  data = json.loads(original)
+                  def scrub(value):
+                      if isinstance(value, dict):
+                          cleaned = {}
+                          for key, item in value.items():
+                              if key.casefold() in sensitive and isinstance(item, (str, dict, list)):
+                                  cleaned[key] = "[REDACTED]"
+                              else:
+                                  cleaned[key] = scrub(item)
+                          return cleaned
+                      if isinstance(value, list):
+                          return [scrub(item) for item in value]
+                      return value
+                  safe = scrub(data)
+                  destination = report / path.name
+                  payload = json.dumps(safe, indent=2, sort_keys=True).encode()
+                  destination.write_bytes(payload + b"\n")
+                  digests[path.name] = {
+                      "raw_sha256": hashlib.sha256(original).hexdigest(),
+                      "sanitized_sha256": hashlib.sha256(payload + b"\n").hexdigest(),
+                      "sanitized_report": str(destination.relative_to(report.parent)),
+                      "json_valid": True,
+                  }
+              except Exception as exc:
+                  digests[path.name] = {"json_valid": False, "error_type": type(exc).__name__}
+          for path in sorted(raw.glob("*.stdout")) + sorted(raw.glob("*.stderr")):
+              digests[path.name] = {"raw_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "uploaded": False}
+          (pathlib.Path(sys.argv[2]) / "raw-output-digests.json").write_text(
+              json.dumps(digests, indent=2, sort_keys=True) + "\n"
+          )
+          PY
+
+          python3 - "$REPORT" "$TARGET_SHA" "$EXPECTED_TREE_SHA" "$ACTUAL_TREE_SHA" "$SOURCE_STATUS" "$GITHUB_SHA" <<'PY'
+          import hashlib, json, pathlib, sys, time
+          out = pathlib.Path(sys.argv[1])
+          target_sha, expected_tree, actual_tree, source_status, workflow_sha = sys.argv[2:]
+          expected = {"trivy":"0.77.0","gitleaks":"8.30.1","syft":"1.57.2","zizmor":"1.33.1","scorecard":"5.7.0"}
+          rows = (out / "toolchain-status.tsv").read_text().splitlines() if (out / "toolchain-status.tsv").exists() else []
+          installed = {r.split("\t")[0]: r.split("\t")[2] for r in rows if len(r.split("\t")) >= 3}
+          tools = {}
+          for name, version in expected.items():
+              status = installed.get(name, "NOT_INSTALLED")
+              tools[name] = {"expected_version": version, "status": status, "verified": status == "INSTALLED_AND_VERSION_VERIFIED"}
+          reports = {}
+          for p in sorted((out / "reports").glob("*.json")):
+              try:
+                  data = json.loads(p.read_text())
+                  reports[p.name] = {"json_valid": True, "bytes": p.stat().st_size,
+                                     "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+              except Exception:
+                  reports[p.name] = {"json_valid": False}
+          scan_names = ["trivy","gitleaks","syft","zizmor","scorecard-local","scorecard-repository"]
+          scans = {}
+          for name in scan_names:
+              code = (out / "exitcodes" / (name + ".txt"))
+              state = code.read_text().strip() if code.exists() else "NOT_RUN"
+              report_status_file = out / "exitcodes" / (name + ".report-status.txt")
+              report_status = report_status_file.read_text().strip() if report_status_file.exists() else "NOT_RUN"
+              scans[name] = {"process_exit_code": state, "report_status": report_status,
+                             "complete": report_status == "REPORT_VALID"}
+          gate = source_status == "PASS" and all(t["verified"] for t in tools.values()) and all(
+              scans[n]["complete"] for n in scan_names
+          )
+          manifest = {
+            "schema_version":"1.0.0",
+            "evidence_id":"HSMART-EFR-001-SECURITY-BASELINE-26bf979-20261205",
+            "generated_at_utc":time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "target":{"repository":"hsaidno-cpu/HSMART","commit_sha":target_sha,
+                      "expected_tree_sha":expected_tree,"actual_tree_sha":actual_tree,
+                      "source_checkout_status":source_status},
+            "execution":{"runner":"GitHub-hosted ubuntu-24.04","workflow_commit_sha":workflow_sha},
+            "toolchain":tools,
+            "scans":scans,
+            "reports":reports,
+            "scope_notes":{
+              "trivy":"Filesystem scan of the exact detached source tree; vulnerability database is current at execution time.",
+              "gitleaks":"Directory/snapshot scan of files at the exact commit; git history is not included. Secrets are redacted.",
+              "syft":"CycloneDX SBOM generated from the exact detached source tree.",
+              "zizmor":"Static audit of GitHub Actions workflow files present at the exact commit.",
+              "scorecard-local":"Local-mode analysis of the exact detached source tree; checks requiring remote repository metadata may be N/A.",
+              "scorecard-repository":"Supplemental live repository metadata scan; not commit-pinned and must not be conflated with local-mode results."
+            },
+            "redaction":{"raw_reports_uploaded":False,
+                         "source_snippet_and_secret_fields_redacted":True,
+                         "raw_report_and_log_sha256_recorded":True},
+            "toolchain_and_scan_gate":"EXECUTION_COMPLETE" if gate else "BLOCKED_OR_INCOMPLETE",
+            "overall_p0_disposition":"DO_NOT_PROMOTE_TO_PASS_FROM_THIS_RUN_ALONE"
+          }
+          (out / "evidence-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          summary = [
+            "# HSMART security baseline — pinned commit",
+            "",
+            f"- Target: `{target_sha}`",
+            f"- Tree: `{actual_tree}` (expected `{expected_tree}`)",
+            f"- Source checkout: **{source_status}**",
+            f"- Toolchain and scan gate: **{manifest['toolchain_and_scan_gate']}**",
+            "- Overall P0: **DO NOT PROMOTE TO PASS from this run alone**",
+            "",
+            "## Executables",
+          ]
+          for name, t in tools.items():
+              summary.append(f"- {name}: {t['expected_version']} — {t['status']}")
+          summary += ["", "## Scan execution"]
+          for name, s in scans.items():
+              summary.append(f"- {name}: {s['report_status']} (exit: {s['process_exit_code']})")
+          summary += ["", "## Scope qualifications",
+                      "- Scorecard local is bound to the pinned checkout; Scorecard repository mode is supplemental live metadata.",
+                      "- Gitleaks scans the pinned tree snapshot, not all reachable git history.",
+                      "- Raw logs and unredacted reports are not uploaded; their SHA-256 digests are retained.",
+                      "- Tool execution completion does not mean the repository is free of findings."]
+          (out / "SUMMARY.md").write_text("\n".join(summary) + "\n")
+          PY
+
+          cp "$TOOLKIT"/* "$REPORT/toolkit/" 2>/dev/null || true
+          chmod -R a+rX "$REPORT"
+          if [[ -d "$TOOLKIT" ]]; then chmod 0755 "$TOOLKIT"/* 2>/dev/null || true; fi
+
+          cat "$REPORT/SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "Evidence directory: $REPORT"
+          echo "Tool payload directory: $TOOLKIT"
+
+      - name: Upload verified Linux amd64 executables
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hsmart-security-toolkit-linux-amd64
+          path: ${{ runner.temp }}/hsmart-security-baseline/report/toolkit/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload sanitized security baseline evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hsmart-security-baseline-26bf979
+          path: ${{ runner.temp }}/hsmart-security-baseline/report/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Enforce executable and report completeness
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="${RUNNER_TEMP}/hsmart-security-baseline/report"
+          test -s "$REPORT/evidence-manifest.json"
+          python3 - "$REPORT/evidence-manifest.json" <<'PY'
+          import json, sys
+          m = json.load(open(sys.argv[1]))
+          assert m["toolchain_and_scan_gate"] == "EXECUTION_COMPLETE", "toolchain or scan reports incomplete"
+          for name, tool in m["toolchain"].items():
+              assert tool["verified"], f"{name} executable not verified"
+          for name, scan in m["scans"].items():
+              assert scan["complete"], f"{name} report incomplete"
+          print("All five executables verified; pinned-scope scan reports are valid JSON.")
+          PY
