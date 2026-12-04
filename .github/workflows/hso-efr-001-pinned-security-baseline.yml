@@ -28,7 +28,7 @@ jobs:
         id: baseline
         shell: bash
         run: |
-          set -uo pipefail
+          set +euo pipefail
 
           ROOT="${RUNNER_TEMP}/hsmart-security-baseline"
           BIN="${ROOT}/bin"
@@ -36,7 +36,7 @@ jobs:
           REPORT="${ROOT}/report"
           TOOLKIT="${ROOT}/toolkit/bin"
           TARGET="${RUNNER_TEMP}/hsmart-pinned-source"
-          mkdir -p "$BIN" "$RAW" "$REPORT/reports" "$REPORT/tool-versions" "$REPORT/exitcodes" "$TOOLKIT"
+          mkdir -p "$BIN" "$RAW" "$REPORT/reports" "$REPORT/tool-versions" "$REPORT/exitcodes" "$REPORT/toolkit" "$TOOLKIT"
 
           printf 'execution_started_utc=%s\n' "$(date -u +%FT%TZ)" > "$REPORT/execution.properties"
           printf 'target_repository=%s\n' "$TARGET_REPOSITORY" >> "$REPORT/execution.properties"
@@ -98,6 +98,7 @@ jobs:
             case "$name" in
               gitleaks) version_output="$("$BIN/$name" version 2>&1 || true)" ;;
               syft) version_output="$("$BIN/$name" version 2>&1 || true)" ;;
+              scorecard) version_output="$("$BIN/$name" version 2>&1 || true)" ;;
               *) version_output="$("$BIN/$name" "$version_arg" 2>&1 || true)" ;;
             esac
             printf '%s\n' "$version_output" > "$REPORT/tool-versions/$name.txt"
@@ -126,13 +127,18 @@ jobs:
           # Scans run against the verified detached checkout. Non-zero scanner exit codes
           # are preserved: some tools use them to signal findings rather than execution failure.
           run_file_report() {
-            local name="$1" report_path="$2"
-            shift 2
-            if [[ ! -x "$BIN/$name" ]]; then
+            local name="$1" tool="$2" report_path="$3" mode="$4"
+            shift 4
+            if [[ ! -x "$BIN/$tool" ]]; then
               printf 'NOT_RUN\n' > "$REPORT/exitcodes/$name.txt"
+              printf 'NOT_RUN\n' > "$REPORT/exitcodes/$name.report-status.txt"
               return
             fi
-            "$@" >"$RAW/$name.stdout" 2>"$RAW/$name.stderr"
+            if [[ "$mode" == "stdout" ]]; then
+              "$@" >"$report_path" 2>"$RAW/$name.stderr"
+            else
+              "$@" >"$RAW/$name.stdout" 2>"$RAW/$name.stderr"
+            fi
             local rc=$?
             printf '%s\n' "$rc" > "$REPORT/exitcodes/$name.txt"
             if [[ -s "$report_path" ]] && python3 -m json.tool "$report_path" >/dev/null 2>&1; then
@@ -144,21 +150,21 @@ jobs:
 
           if [[ "$SOURCE_STATUS" == PASS ]]; then
             if [[ -x "$BIN/trivy" ]]; then
-              run_file_report trivy "$RAW/trivy.json" "$BIN/trivy" fs                 --cache-dir "$ROOT/trivy-cache"                 --scanners vuln,misconfig,secret,license                 --format json --output "$RAW/trivy.json"                 --skip-dirs "$TARGET/.git" "$TARGET"
+              run_file_report trivy trivy "$RAW/trivy.json" file "$BIN/trivy" fs --cache-dir "$ROOT/trivy-cache" --scanners vuln,misconfig,secret,license --format json --output "$RAW/trivy.json" --skip-dirs "$TARGET/.git" "$TARGET"
             fi
             if [[ -x "$BIN/gitleaks" ]]; then
-              run_file_report gitleaks "$RAW/gitleaks.json" "$BIN/gitleaks" dir "$TARGET"                 --redact=100 --no-banner --report-format json --report-path "$RAW/gitleaks.json"
+              run_file_report gitleaks gitleaks "$RAW/gitleaks.json" file "$BIN/gitleaks" dir "$TARGET" --redact=100 --no-banner --report-format json --report-path "$RAW/gitleaks.json"
             fi
             if [[ -x "$BIN/syft" ]]; then
-              run_file_report syft "$RAW/syft-sbom.cdx.json" "$BIN/syft" "dir:$TARGET"                 -o "cyclonedx-json=$RAW/syft-sbom.cdx.json"
+              run_file_report syft syft "$RAW/syft-sbom.cdx.json" file "$BIN/syft" "dir:$TARGET" -o "cyclonedx-json=$RAW/syft-sbom.cdx.json"
             fi
             if [[ -x "$BIN/zizmor" ]]; then
-              run_file_report zizmor "$RAW/zizmor.json" "$BIN/zizmor"                 --format=json-v1 "$TARGET/.github/workflows"
+              run_file_report zizmor zizmor "$RAW/zizmor.json" stdout "$BIN/zizmor" --format=json-v1 "$TARGET/.github/workflows"
             fi
             if [[ -x "$BIN/scorecard" ]]; then
-              run_file_report scorecard-local "$RAW/scorecard-local.json" "$BIN/scorecard"                 --local="$TARGET" --format json --show-details
+              run_file_report scorecard-local scorecard "$RAW/scorecard-local.json" file "$BIN/scorecard" --local="$TARGET" --format json --show-details --output "$RAW/scorecard-local.json"
               # Remote Scorecard is supplemental repository metadata, not a commit-pinned result.
-              run_file_report scorecard-repository "$RAW/scorecard-repository.json" "$BIN/scorecard"                 --repo=github.com/hsaidno-cpu/HSMART --format json --show-details
+              run_file_report scorecard-repository scorecard "$RAW/scorecard-repository.json" file "$BIN/scorecard" --repo=github.com/hsaidno-cpu/HSMART --format json --show-details --output "$RAW/scorecard-repository.json"
             fi
           else
             for name in trivy gitleaks syft zizmor scorecard-local scorecard-repository; do
