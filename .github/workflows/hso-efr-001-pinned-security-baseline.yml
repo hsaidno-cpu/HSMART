@@ -150,7 +150,7 @@ jobs:
 
           if [[ "$SOURCE_STATUS" == PASS ]]; then
             if [[ -x "$BIN/trivy" ]]; then
-              run_file_report trivy trivy "$RAW/trivy.json" file "$BIN/trivy" fs --cache-dir "$ROOT/trivy-cache" --scanners vuln,misconfig,secret,license --format json --output "$RAW/trivy.json" --skip-dirs "$TARGET/.git" "$TARGET"
+              run_file_report trivy trivy "$RAW/trivy.json" file "$BIN/trivy" fs --cache-dir "$ROOT/trivy-cache" --scanners vuln,misconfig,secret,license --format json --output "$RAW/trivy.json" --skip-dirs "$TARGET/.git" --file-patterns "pip:requirements-.*\\.txt" "$TARGET"
             fi
             if [[ -x "$BIN/gitleaks" ]]; then
               run_file_report gitleaks gitleaks "$RAW/gitleaks.json" file "$BIN/gitleaks" dir "$TARGET" --redact=100 --no-banner --report-format json --report-path "$RAW/gitleaks.json"
@@ -260,7 +260,7 @@ jobs:
             "scans":scans,
             "reports":reports,
             "scope_notes":{
-              "trivy":"Filesystem scan of the exact detached source tree; vulnerability database is current at execution time.",
+              "trivy":"Filesystem scan of the exact detached source tree, with explicit pip file pattern for requirements-*.txt so requirements-app.txt and requirements-dev.txt are included; vulnerability database is current at execution time. Trivy requirements scanning reports direct pins only unless a transitive lock is available.",
               "gitleaks":"Directory/snapshot scan of files at the exact commit; git history is not included. Secrets are redacted.",
               "syft":"CycloneDX SBOM generated from the exact detached source tree.",
               "zizmor":"Static audit of GitHub Actions workflow files present at the exact commit.",
