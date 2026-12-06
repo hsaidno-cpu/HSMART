@@ -31,4 +31,4 @@ Generated index. Full definitions, aliases, evidence, relationships, and review 
 | HSMART-0021 | Universal Capability Registry | System Component | Registry & Capability, Data & Contracts, Ecosystem & Platform Architecture | Domain/layanan yang mengelola stable capability identities, manifests, versions, dependencies, interfaces, permissions, provenance, dan release channels. | Canonical |
 | HSMART-0016 | Workload Identity | Technical Term | Identity & Access, Security & Operations, Runtime & Execution | Identitas mesin yang dilekatkan pada service, worker, runtime, atau workload untuk mengautentikasi dirinya dan memperoleh akses terikat principal, audience, scope, serta policy. | Canonical |
 
-_Generated from SDGDS dataset version 0.1.1._
+_Generated from SDGDS dataset version 0.1.2._
