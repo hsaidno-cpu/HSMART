@@ -84,7 +84,7 @@ The Notion sync:
 
 Configure repository Actions secrets \`NOTION_API_TOKEN\` and \`NOTION_GLOSSARY_DATA_SOURCE_ID\`. Share the Notion database with the integration first. Never store tokens in source code, commits, issues, or Notion documentation.
 
-The initial 25-term registry and a successful validation workflow do not prove the entire ecosystem has been inventoried or that Notion automation has run. Production synchronization is verified only after secrets and permissions are configured and a successful workflow run demonstrates create/update/no-op behavior.
+The initial 26-term registry and a successful validation workflow do not prove the entire ecosystem has been inventoried or that Notion automation has run. Production synchronization is verified only after secrets and permissions are configured and a successful workflow run demonstrates create/update/no-op behavior.
 
 ## Roadmap and progress ledger
 
@@ -116,4 +116,4 @@ Do not place secrets or private credentials in glossary entries. Do not reproduc
 
 ## Initial seed and extensions
 
-The first curated seed contains 25 terms. It is not a claim that all ecosystem terminology has been inventoried. Future extensions may include reviewed multilingual definitions, successor/deprecation graphs, conflict reports, graph visualization, candidate extraction from documentation and contracts, change-impact detection, stale-definition alerts, semantic search, and explicit human approval. Candidate extraction may propose terms but must never auto-promote an unreviewed definition to Canonical.
+The first curated seed contains 26 terms. It is not a claim that all ecosystem terminology has been inventoried. Future extensions may include reviewed multilingual definitions, successor/deprecation graphs, conflict reports, graph visualization, candidate extraction from documentation and contracts, change-impact detection, stale-definition alerts, semantic search, and explicit human approval. Candidate extraction may propose terms but must never auto-promote an unreviewed definition to Canonical.
