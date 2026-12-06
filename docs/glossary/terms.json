@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "dataset": "HSMART-SDGDS",
-  "dataset_version": "0.1.0",
+  "dataset_version": "0.1.2",
   "source_of_truth": "docs/glossary/terms.json",
-  "last_curated": "2026-11-23",
+  "last_curated": "2026-12-06",
   "terms": [
     {
       "term_id": "HSMART-0011",
@@ -1246,6 +1246,58 @@
         }
       ],
       "last_reviewed": "2026-11-23",
+      "version": "0.1.0"
+    },
+    {
+      "term_id": "HSMART-0026",
+      "slug": "hscorp",
+      "term": "HSCORP",
+      "aliases": [
+        "HSMART–HSO Smart Context Orchestrator Recovery Protocol",
+        "Smart Context Orchestrator Recovery Protocol"
+      ],
+      "expansion": "HSMART–HSO Smart Context Orchestrator Recovery Protocol",
+      "term_type": "System Component",
+      "domains": [
+        "Documentation & Knowledge",
+        "Governance & Policy",
+        "Orchestration & Workflow",
+        "Cross-Ecosystem"
+      ],
+      "status": "Proposed",
+      "language": [
+        "English",
+        "Indonesian"
+      ],
+      "confidence": "Medium",
+      "verification": "Verified against internal source",
+      "etymology": "Nama internal yang dibentuk dari HSMART–HSO, Smart Context Orchestrator, dan Recovery Protocol untuk menamai kontrak pemulihan konteks lintas akun dan agen AI.",
+      "terminological_definition": "Protokol milik SDGDS Context Continuity System untuk menemukan, mengekstrak, menormalisasi, merekonstruksi, memvalidasi integritas, merekonsiliasi sumber, menyinkronkan, dan menyerahkan konteks proyek lintas akun AI, agen, model, serta lingkungan eksekusi menggunakan paket terstruktur yang memiliki provenance dan batas otoritas.",
+      "general_meaning": "Mekanisme terstandar agar pekerjaan dan pengetahuan proyek dapat dipulihkan ketika operator AI, akun, model, atau runtime berganti.",
+      "plain_language_explanation": "HSCORP menyiapkan paket identitas proyek, arsitektur, keputusan, kondisi pekerjaan, dependensi, bukti, dan instruksi lanjutan. AI penerima memeriksa ulang paket itu ke sumber resmi sebelum bekerja, sehingga ringkasan chat tidak disalahartikan sebagai kondisi proyek terkini.",
+      "analogy": "Seperti paket serah-terima proyek yang berisi peta, keputusan, status pekerjaan, bukti, dan instruksi; penerima tetap memeriksa kondisi lapangan sebelum melanjutkan.",
+      "why_this_term": "Mengurangi ketergantungan pada satu akun AI atau riwayat percakapan, sambil menjaga pemisahan antara pengetahuan, audit, identitas komponen, status operasional, eksekusi dan kewenangan manusia.",
+      "operational_context": "Paket minimum mencakup Project Identity, Architecture Baseline, Decision Ledger, Operational Snapshot, Dependency Graph, Evidence Registry, dan Continuation Directive. HSCORP terintegrasi dengan PRE, HSAR, Mission Control, GitHub, Notion dan HSO tanpa mengambil alih sumber data masing-masing.",
+      "usage_examples": "Ketika akun ChatGPT A mencapai batas penggunaan, Context Recovery Package diserahkan kepada akun B. Akun B memverifikasi digest, commit, keputusan, CI, status operasional dan otoritas sebelum melanjutkan pekerjaan.",
+      "boundaries": "Bukan alat pemindah subscription, memory, chat visibility, credentials, login session, connector permissions atau approval authority. Bukan pengganti PRE, HSAR, Mission Control, GitHub, Notion atau HSO. Status HSCORP dan ADR-012 masih Proposed; entri ini bukan klaim runtime produksi.",
+      "expert_perspectives": "Tidak ada endorsement atau kutipan pakar eksternal yang diklaim. Definisi ini merupakan terminologi internal yang bersumber pada proposal ADR-012 dan spesifikasi HSCORP.",
+      "related_term_ids": [
+        "HSMART-0003",
+        "HSMART-0002",
+        "HSMART-0017",
+        "HSMART-0020"
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/hsaidno-cpu/HSMART/blob/feat/sdgds-hscorp-context-continuity-20261206/docs/sdgds/context-continuity/hscorp/README.md",
+          "role": "Proposed internal protocol source"
+        },
+        {
+          "url": "https://github.com/hsaidno-cpu/HSMART/blob/feat/sdgds-hscorp-context-continuity-20261206/docs/architecture/adr/ADR-012-hscorp-context-continuity.md",
+          "role": "Proposed architecture decision record"
+        }
+      ],
+      "last_reviewed": "2026-12-06",
       "version": "0.1.0"
     }
   ]
