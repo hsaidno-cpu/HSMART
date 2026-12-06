@@ -1,7 +1,7 @@
 # SDGDS — Smart Dictionary & Glossary Database System
 
 **Document ID:** HSMART-SDGDS-001  
-**Version:** 0.1.1  
+**Version:** 0.1.2  
 **Status:** Foundation baseline
 
 ## Purpose
@@ -60,6 +60,14 @@ Domains: Ecosystem & Platform Architecture; Orchestration & Workflow; Registry &
 6. Material claims cite authoritative sources. Internal architecture definitions cite their owning repository file; external standards cite official standards/specifications.
 7. Deprecation preserves historical meaning and points to a successor where possible.
 8. Semantic changes require a version/review update and a concise change rationale.
+
+## Context Continuity System
+
+SDGDS also owns the **Context Continuity System**, a distinct capability area for preserving and reconstructing cross-project knowledge and work context. Its proposed protocol, HSMART–HSO Smart Context Orchestrator Recovery Protocol (HSCORP), is documented at `docs/sdgds/context-continuity/hscorp/` and proposed by ADR-012.
+
+The terminology registry remains the canonical dictionary; HSCORP is not a second glossary, audit database, operational database or source of truth. HSCORP packages reference canonical GitHub commits, accepted ADRs, PRE provenance, HSAR identities, verified Mission Control state and declared mirrors. HSO consumes the protocol for controlled orchestration and handover.
+
+The current HSCORP contribution is a proposed protocol/documentation and package-validation foundation. A production runtime, automatic cross-account handover, signed snapshots, live source adapters and operational synchronization are not implemented or claimed by this entry. The HSCORP terminology entry remains **Proposed** until GOV-01 accepts ADR-012 and the definition is reviewed against the accepted contract.
 
 ## Automation and Notion mirror
 
