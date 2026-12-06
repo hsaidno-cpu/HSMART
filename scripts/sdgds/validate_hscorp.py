@@ -198,6 +198,8 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
             if not isinstance(node, dict) or not isinstance(node.get("id"), str) or not node["id"].strip():
                 errors.append(f"dependency graph: node[{i}] must be an object with a non-empty string id")
                 continue
+            if node["id"] in node_ids:
+                errors.append(f"dependency graph: duplicate node id {node['id']!r}")
             node_ids.add(node["id"])
         seen_edges: set[tuple[str, str, str]] = set()
         for i, edge in enumerate(edges):

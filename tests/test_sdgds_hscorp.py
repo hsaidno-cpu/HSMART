@@ -95,6 +95,21 @@ class HSCORPTests(unittest.TestCase):
                 errors = validate_manifest(copy.deepcopy(self.manifest), temp_root)
                 self.assertTrue(any(expected in error for error in errors), errors)
 
+    def test_duplicate_dependency_node_id_is_rejected(self):
+        import shutil
+        import tempfile
+        import yaml
+
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_root = Path(tmp) / "hscorp"
+            shutil.copytree(HSCORP_ROOT, temp_root)
+            graph_path = temp_root / "context-recovery/DEPENDENCY_GRAPH.yaml"
+            graph = yaml.safe_load(graph_path.read_text(encoding="utf-8"))
+            graph["graph"]["nodes"].append(copy.deepcopy(graph["graph"]["nodes"][0]))
+            graph_path.write_text(yaml.safe_dump(graph, sort_keys=False), encoding="utf-8")
+            errors = validate_manifest(copy.deepcopy(self.manifest), temp_root)
+        self.assertTrue(any("duplicate node id" in error for error in errors), errors)
+
     def test_non_object_manifest_returns_controlled_error(self):
         errors = validate_manifest([])
         self.assertTrue(any("manifest schema" in error for error in errors), errors)
