@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/sdgds"))
+from validate_hscorp import HSCORP_ROOT, validate_manifest, validate_metadata, validate_package
+
+
+class HSCORPTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import yaml
+        cls.manifest = yaml.safe_load(
+            (HSCORP_ROOT / "context-recovery/PACKAGE-MANIFEST.yaml").read_text(encoding="utf-8")
+        )
+
+    def test_initial_package_structure_is_valid(self):
+        self.assertEqual(validate_package(), [])
+
+    def test_metadata_requires_all_eight_fields(self):
+        errors = validate_metadata({"snapshot_id": "test"}, "test")
+        self.assertTrue(any("missing required fields" in e for e in errors))
+
+    def test_invalid_source_commit_sha_is_rejected(self):
+        metadata = {
+            "snapshot_id": "test",
+            "created_at": "2026-12-06",
+            "source_commit_sha": "not-a-sha",
+            "last_verified_at": None,
+            "authority": "GOV-01",
+            "integrity_digest": None,
+            "supersedes": None,
+            "status": "DRAFT",
+        }
+        self.assertTrue(any("source_commit_sha" in e for e in validate_metadata(metadata, "test")))
+
+    def test_missing_core_component_is_rejected(self):
+        broken = copy.deepcopy(self.manifest)
+        broken["components"] = broken["components"][:-1]
+        self.assertTrue(any("component IDs must be exactly" in e for e in validate_manifest(broken)))
+
+    def test_sealed_package_requires_digest(self):
+        metadata = {
+            "snapshot_id": "test",
+            "created_at": "2026-12-06",
+            "source_commit_sha": "a" * 40,
+            "last_verified_at": None,
+            "authority": "GOV-01",
+            "integrity_digest": None,
+            "supersedes": None,
+            "status": "SEALED",
+        }
+        self.assertTrue(any("SEALED" in e for e in validate_metadata(metadata, "test")))
+
+    def test_unresolved_dependency_endpoint_is_rejected(self):
+        broken = copy.deepcopy(self.manifest)
+        graph_path = HSCORP_ROOT / "context-recovery/DEPENDENCY_GRAPH.yaml"
+        import yaml
+        graph = yaml.safe_load(graph_path.read_text(encoding="utf-8"))
+        graph["graph"]["edges"].append({"from": "MISSING", "to": "HSCORP", "type": "depends_on"})
+        from validate_hscorp import validate_manifest as vm
+        # Validate the normal manifest, then exercise the graph check through a temporary copy.
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            import shutil
+            temp_root = Path(tmp) / "hscorp"
+            shutil.copytree(HSCORP_ROOT, temp_root)
+            (temp_root / "context-recovery/DEPENDENCY_GRAPH.yaml").write_text(
+                yaml.safe_dump(graph, sort_keys=False), encoding="utf-8"
+            )
+            errors = vm(broken, temp_root)
+        self.assertTrue(any("unresolved endpoint" in e for e in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
