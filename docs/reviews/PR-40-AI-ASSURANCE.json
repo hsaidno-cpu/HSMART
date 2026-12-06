@@ -1,0 +1,73 @@
+{
+  "report_id": "HSMART-GOV11-AI-ASSURANCE-PR40-20261206-001",
+  "report_version": "1.0.0",
+  "pr_number": 40,
+  "repository": "hsaidno-cpu/HSMART",
+  "target_branch": "fix/adr-011-index-acceptance-reconciliation-20261202",
+  "base_sha": "26bf979401499b503fc33f1dbe3247f495ad5659",
+  "reviewed_head_sha": "040d2f77ed57ebcf6ec1a9abc16bd502892506e0",
+  "reviewed_at": "2026-12-06",
+  "reviewer": {
+    "role_id": "GOV-11",
+    "role_name": "Independent Assurance Reviewer (AI functional delegate)",
+    "model": "GPT-6",
+    "provider": "OpenAI",
+    "review_mode": "read-only exact-diff review"
+  },
+  "review_independence": "CORRELATION_LIMITED_NOT_INDEPENDENT_CERTIFICATION",
+  "review_result": "PASS_WITH_CAVEATS",
+  "github_native_approval": false,
+  "open_blocking_findings": 0,
+  "findings": [
+    {
+      "id": "PR40-F01",
+      "severity": "INFO",
+      "status": "CLOSED",
+      "title": "ADR-011 acceptance scope is preserved",
+      "description": "The decision-log patch correctly records ADR-011 v1.2.0 as accepted for the internal KM1 technical baseline under HSMART-GOV-DEC-2026-11-22-002. It explicitly preserves deferred provider/procurement choices and distinguishes ADR acceptance from KM1 exit, production readiness and infrastructure authorization.",
+      "evidence": [
+        "docs/architecture/DECISION-LOG.md in reviewed head 040d2f77ed57ebcf6ec1a9abc16bd502892506e0",
+        "docs/architecture/adr/ADR-011-implementation-stack-and-infrastructure.md at base main",
+        "docs/governance/GOV01-DECISION-RECORD-2026-11-22-002.md at base main"
+      ],
+      "resolution": "Cross-checked against the detailed ADR-011 v1.2.0 and the durable GOV-01 decision record. No scope inflation or contradiction was found."
+    },
+    {
+      "id": "PR40-F02",
+      "severity": "LOW",
+      "status": "CLOSED",
+      "title": "Open follow-up decisions remain visible",
+      "description": "The decision log retains team capability/backend vertical-slice, broker, OIDC/KMS vendor, cloud/region, signing, IaC, domain/network, marketplace commercial model, licensing and SLO items as open or deferred work.",
+      "evidence": [
+        "docs/architecture/DECISION-LOG.md"
+      ],
+      "resolution": "No open item is represented as accepted by this PR."
+    }
+  ],
+  "scope_review": {
+    "changed_paths": [
+      "docs/architecture/DECISION-LOG.md"
+    ],
+    "change_class": "R2 documentation-only correction",
+    "secrets_or_credentials": "No secret-like material observed in reviewed diff",
+    "workflow_or_policy_changes": false,
+    "production_or_external_commitments": false,
+    "merge_authority": false
+  },
+  "governance_authorization": {
+    "grant_id": "HSMART-GOV-GRANT-PR40-AI-REVIEW-20261206-001",
+    "action_id": "HSMART-PR40-AI-REVIEW-20261206-001",
+    "approver_role": "GOV-01",
+    "authorization_record": "https://github.com/hsaidno-cpu/HSMART/pull/40#issuecomment-7452467997",
+    "exact_pre_artifact_head_sha": "040d2f77ed57ebcf6ec1a9abc16bd502892506e0",
+    "allowed_artifact_path": "docs/reviews/PR-40-AI-ASSURANCE.json",
+    "nonce": "HSMART-PR40-20261206-040d2f77ed57ebcf-01",
+    "expires_at": "2026-12-07T23:59:59+08:00"
+  },
+  "limitations": [
+    "This AI review is correlated with the same model/provider and project context used during implementation; it is not independent human certification.",
+    "The report is not a GitHub-native approving review event and does not authorize merge.",
+    "The review is limited to the PR diff and cited canonical records; it is not a full KM1 implementation or production-readiness assessment."
+  ],
+  "required_follow_up": "After exact-head CI and assurance evidence pass, GOV-01 must make a separate human R4 merge disposition bound to the final PR head."
+}
