@@ -10,8 +10,7 @@ on:
       - "docs/roadmap/SDGDS-PROGRESS.schema.json"
       - "docs/architecture/GLOSSARY.md"
       - "scripts/sdgds/**"
-      - "tests/test_sdgds.py"
-      - "tests/test_sdgds_roadmap.py"
+      - "tests/test_sdgds*.py"
       - ".github/workflows/sdgds.yml"
   pull_request:
     paths:
@@ -22,8 +21,7 @@ on:
       - "docs/roadmap/SDGDS-PROGRESS.schema.json"
       - "docs/architecture/GLOSSARY.md"
       - "scripts/sdgds/**"
-      - "tests/test_sdgds.py"
-      - "tests/test_sdgds_roadmap.py"
+      - "tests/test_sdgds*.py"
       - ".github/workflows/sdgds.yml"
   workflow_dispatch:
   schedule:
