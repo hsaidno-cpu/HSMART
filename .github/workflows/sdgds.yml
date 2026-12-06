@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "docs/glossary/**"
+      - "docs/sdgds/**"
       - "docs/roadmap/SDGDS-ROADMAP.md"
       - "docs/roadmap/SDGDS-PROGRESS.json"
       - "docs/roadmap/SDGDS-PROGRESS.schema.json"
@@ -15,6 +16,7 @@ on:
   pull_request:
     paths:
       - "docs/glossary/**"
+      - "docs/sdgds/**"
       - "docs/roadmap/SDGDS-ROADMAP.md"
       - "docs/roadmap/SDGDS-PROGRESS.json"
       - "docs/roadmap/SDGDS-PROGRESS.schema.json"
@@ -41,6 +43,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install SDGDS validation dependencies
+        run: python -m pip install "jsonschema[format]==4.23.0" "PyYAML==6.0.2"
+      - name: Validate HSCORP recovery package
+        run: python scripts/sdgds/validate_hscorp.py
       - name: Validate canonical terminology registry
         run: python scripts/sdgds/validate_glossary.py
       - name: Validate roadmap and progress ledger
