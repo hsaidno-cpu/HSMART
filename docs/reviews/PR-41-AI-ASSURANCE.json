@@ -1,11 +1,11 @@
 {
-  "report_id": "HSMART-GOV11-AI-ASSURANCE-PR41-20261206-001",
-  "report_version": "1.0.0",
+  "report_id": "HSMART-GOV11-AI-ASSURANCE-PR41-20261206-002",
+  "report_version": "1.0.1",
   "pr_number": 41,
   "repository": "hsaidno-cpu/HSMART",
   "target_branch": "feat/sdgds-hscorp-context-continuity-20261206",
   "base_sha": "3f602e521f81820f29839ad870253d8b2a988a5f",
-  "reviewed_head_sha": "395cf9f1d25ded6acc5f58ba0adc0663678377f9",
+  "reviewed_head_sha": "4eeecfdb6aaacafb5f34a4479636980097e1225f",
   "reviewed_at": "2026-12-06",
   "reviewer": {
     "role_id": "GOV-11",
@@ -26,21 +26,9 @@
       "title": "SDGDS workflow uses mutable action tags",
       "description": "The SDGDS workflow references actions/checkout@v4 and actions/setup-python@v5 rather than immutable commit SHAs. A tag can move independently of this repository revision, weakening supply-chain reproducibility.",
       "evidence": [
-        ".github/workflows/sdgds.yml at reviewed head 395cf9f1d25ded6acc5f58ba0adc0663678377f9"
+        ".github/workflows/sdgds.yml at reviewed head 4eeecfdb6aaacafb5f34a4479636980097e1225f"
       ],
       "resolution": "Pin each third-party action to a verified full commit SHA and retain the upstream version in a comment. This is a follow-up hardening change outside the current R3 remediation scope."
-    },
-    {
-      "id": "PR41-F02",
-      "severity": "LOW",
-      "status": "OPEN",
-      "title": "Dependency graph validator does not reject duplicate node IDs",
-      "description": "The validator checks node ID type and non-emptiness, then stores IDs in a set. Duplicate node IDs therefore collapse silently and can make graph references ambiguous even though malformed node/edge container shapes and unresolved endpoints are checked.",
-      "evidence": [
-        "scripts/sdgds/validate_hscorp.py at reviewed head 395cf9f1d25ded6acc5f58ba0adc0663678377f9",
-        "tests/test_sdgds_hscorp.py at reviewed head 395cf9f1d25ded6acc5f58ba0adc0663678377f9"
-      ],
-      "resolution": "Add duplicate-node-ID detection and a negative test before declaring the dependency graph validator fully hardened."
     }
   ],
   "scope_review": {
@@ -81,7 +69,7 @@
     "action_id": "HSMART-PR41-R3-REMEDIATION-20261206-001",
     "approver_role": "GOV-01",
     "authorization_record": "https://github.com/hsaidno-cpu/HSMART/pull/41#issuecomment-7452638040",
-    "exact_pre_artifact_head_sha": "395cf9f1d25ded6acc5f58ba0adc0663678377f9",
+    "exact_pre_artifact_head_sha": "4eeecfdb6aaacafb5f34a4479636980097e1225f",
     "allowed_artifact_path": "docs/reviews/PR-41-AI-ASSURANCE.json",
     "nonce": "HSMART-PR41-R3-20261206-740d0d3cc22a85e8-02",
     "expires_at": "2026-12-07T23:59:59+08:00"
@@ -90,7 +78,7 @@
     "This review is correlated with the same model/provider and project context used during implementation; it is not an independent security review or human certification.",
     "The report is not a GitHub-native approving review event and does not authorize merge.",
     "Static workflow review does not replace a separately attributable security reviewer, action provenance verification, or runtime security testing.",
-    "Exact-head CI was still running when this report was prepared; CI conclusions must be read from GitHub checks bound to the final artifact commit."
+    "Exact-head CI for the reviewed code commit must be verified from GitHub checks; the report-only artifact commit will trigger a separate exact-head CI evaluation."
   ],
-  "required_follow_up": "Obtain an attributable independent security review of the workflow changes; address the two LOW findings; verify exact-head CI; then GOV-01 must make a separate R4 merge disposition bound to the final PR head. ADR-012 acceptance remains a separate explicit GOV-01 decision."
+  "required_follow_up": "Obtain an attributable independent security review of the workflow changes; pin mutable workflow actions in a separately authorized change; verify exact-head CI; then GOV-01 must make a separate R4 merge disposition bound to the final PR head. ADR-012 acceptance remains a separate explicit GOV-01 decision."
 }
