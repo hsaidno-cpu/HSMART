@@ -71,7 +71,8 @@ def validate_metadata(metadata: Any, label: str = "metadata") -> list[str]:
     digest = metadata.get("integrity_digest")
     if digest is not None and (not isinstance(digest, str) or not DIGEST_RE.fullmatch(digest)):
         errors.append(f"{label}: integrity_digest must be null or sha256:<64 lowercase hex>")
-    if metadata.get("status") not in ALLOWED_STATUSES:
+    status = metadata.get("status")
+    if not isinstance(status, str) or status not in ALLOWED_STATUSES:
         errors.append(f"{label}: unsupported lifecycle status")
     if metadata.get("status") == "SEALED" and digest is None:
         errors.append(f"{label}: SEALED package/component must have an integrity_digest")
@@ -122,7 +123,16 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
     if not isinstance(components, list):
         errors.append("manifest: components must be a list")
         components = []
-    ids = [c.get("id") for c in components if isinstance(c, dict)]
+    ids: list[str] = []
+    for i, component in enumerate(components):
+        if not isinstance(component, dict):
+            errors.append(f"manifest: component[{i}] must be an object")
+            continue
+        component_id = component.get("id")
+        if not isinstance(component_id, str) or not component_id.strip():
+            errors.append(f"manifest: component[{i}] id must be a non-empty string")
+        else:
+            ids.append(component_id)
     if len(ids) != len(set(ids)):
         errors.append("manifest: duplicate component IDs")
     if set(ids) != REQUIRED_COMPONENTS:
@@ -138,14 +148,18 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
     expected_snapshot = metadata.get("snapshot_id") if isinstance(metadata, dict) else None
 
     for component in components:
-        if not isinstance(component, dict) or not component.get("path"):
+        if not isinstance(component, dict):
             continue
-        candidate = (root / "context-recovery" / component["path"]).resolve()
+        component_path = component.get("path")
+        if not isinstance(component_path, str) or not component_path.strip():
+            errors.append("manifest: component path must be a non-empty string")
+            continue
+        candidate = (root / "context-recovery" / component_path).resolve()
         if not candidate.is_relative_to((root / "context-recovery").resolve()):
-            errors.append(f"manifest: component path escapes recovery package: {component['path']}")
+            errors.append(f"manifest: component path escapes recovery package: {component_path}")
             continue
         if not candidate.is_file():
-            errors.append(f"manifest: required component file does not exist: {component['path']}")
+            errors.append(f"manifest: required component file does not exist: {component_path}")
             continue
         if component.get("format") == "markdown":
             doc, parse_errors = _load_markdown_frontmatter(candidate)
@@ -211,7 +225,10 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
         if not isinstance(evidence_items, list):
             errors.append("evidence registry: evidence must be a list")
             evidence_items = []
-        evidence_ids = [x.get("id") for x in evidence_items if isinstance(x, dict)]
+        evidence_ids = [
+            item.get("id") for item in evidence_items
+            if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"].strip()
+        ]
         if len(evidence_ids) != len(set(evidence_ids)):
             errors.append("evidence registry: duplicate evidence IDs")
         for i, item in enumerate(evidence_items):

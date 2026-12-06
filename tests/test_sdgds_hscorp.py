@@ -100,5 +100,28 @@ class HSCORPTests(unittest.TestCase):
         self.assertTrue(any("manifest schema" in error for error in errors), errors)
 
 
+    def test_unhashable_nested_values_return_validation_errors(self):
+        import shutil
+        import tempfile
+        import yaml
+
+        broken = copy.deepcopy(self.manifest)
+        broken["metadata"]["status"] = []
+        broken["components"][0]["id"] = []
+        broken["components"][0]["path"] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_root = Path(tmp) / "hscorp"
+            shutil.copytree(HSCORP_ROOT, temp_root)
+            evidence_path = temp_root / "context-recovery/EVIDENCE_REGISTRY.yaml"
+            evidence = yaml.safe_load(evidence_path.read_text(encoding="utf-8"))
+            evidence["evidence"][0]["id"] = []
+            evidence_path.write_text(yaml.safe_dump(evidence), encoding="utf-8")
+            errors = validate_manifest(broken, temp_root)
+        self.assertTrue(any("unsupported lifecycle status" in e for e in errors), errors)
+        self.assertTrue(any("id must be a non-empty string" in e for e in errors), errors)
+        self.assertTrue(any("component path must be a non-empty string" in e for e in errors), errors)
+        self.assertTrue(any("requires non-empty string id" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
