@@ -115,7 +115,13 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
     except Exception as exc:
         return [f"cannot load/validate recovery-package schema: {exc}"]
 
-    components = manifest.get("components", []) if isinstance(manifest, dict) else []
+    if not isinstance(manifest, dict):
+        return errors
+
+    components = manifest.get("components", [])
+    if not isinstance(components, list):
+        errors.append("manifest: components must be a list")
+        components = []
     ids = [c.get("id") for c in components if isinstance(c, dict)]
     if len(ids) != len(set(ids)):
         errors.append("manifest: duplicate component IDs")
@@ -158,18 +164,39 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
     graph_path = root / "context-recovery/DEPENDENCY_GRAPH.yaml"
     graph, graph_errors = _load_yaml(graph_path)
     errors.extend(graph_errors)
-    if isinstance(graph, dict):
-        nodes = graph.get("graph", {}).get("nodes", [])
-        node_ids = {n.get("id") for n in nodes if isinstance(n, dict)}
+    if not isinstance(graph, dict):
+        errors.append("dependency graph: document root must be an object")
+    else:
+        graph_body = graph.get("graph")
+        if not isinstance(graph_body, dict):
+            errors.append("dependency graph: graph must be an object")
+            graph_body = {}
+        nodes = graph_body.get("nodes", [])
+        edges = graph_body.get("edges", [])
+        if not isinstance(nodes, list):
+            errors.append("dependency graph: nodes must be a list")
+            nodes = []
+        if not isinstance(edges, list):
+            errors.append("dependency graph: edges must be a list")
+            edges = []
+        node_ids: set[str] = set()
+        for i, node in enumerate(nodes):
+            if not isinstance(node, dict) or not isinstance(node.get("id"), str) or not node["id"].strip():
+                errors.append(f"dependency graph: node[{i}] must be an object with a non-empty string id")
+                continue
+            node_ids.add(node["id"])
         seen_edges: set[tuple[str, str, str]] = set()
-        for i, edge in enumerate(graph.get("graph", {}).get("edges", [])):
+        for i, edge in enumerate(edges):
             if not isinstance(edge, dict):
                 errors.append(f"dependency graph: edge[{i}] must be an object")
                 continue
             source, target, kind = edge.get("from"), edge.get("to"), edge.get("type")
+            if not all(isinstance(value, str) and value.strip() for value in (source, target, kind)):
+                errors.append(f"dependency graph: edge[{i}] requires non-empty string from/to/type")
+                continue
             if source not in node_ids or target not in node_ids:
                 errors.append(f"dependency graph: edge[{i}] has an unresolved endpoint ({source!r}, {target!r})")
-            key = (str(source), str(target), str(kind))
+            key = (source, target, kind)
             if key in seen_edges:
                 errors.append(f"dependency graph: duplicate edge {key}")
             seen_edges.add(key)
@@ -177,14 +204,19 @@ def validate_manifest(manifest: Any, root: Path = HSCORP_ROOT) -> list[str]:
     evidence_path = root / "context-recovery/EVIDENCE_REGISTRY.yaml"
     evidence_doc, evidence_errors = _load_yaml(evidence_path)
     errors.extend(evidence_errors)
-    if isinstance(evidence_doc, dict):
+    if not isinstance(evidence_doc, dict):
+        errors.append("evidence registry: document root must be an object")
+    else:
         evidence_items = evidence_doc.get("evidence", [])
+        if not isinstance(evidence_items, list):
+            errors.append("evidence registry: evidence must be a list")
+            evidence_items = []
         evidence_ids = [x.get("id") for x in evidence_items if isinstance(x, dict)]
         if len(evidence_ids) != len(set(evidence_ids)):
             errors.append("evidence registry: duplicate evidence IDs")
         for i, item in enumerate(evidence_items):
-            if not isinstance(item, dict) or not item.get("id") or not item.get("verification_status"):
-                errors.append(f"evidence registry: evidence[{i}] requires id and verification_status")
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"].strip() or not isinstance(item.get("verification_status"), str) or not item["verification_status"].strip():
+                errors.append(f"evidence registry: evidence[{i}] requires non-empty string id and verification_status")
 
     return errors
 
