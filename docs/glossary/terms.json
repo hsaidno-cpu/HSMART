@@ -1251,9 +1251,9 @@
     {
       "term_id": "HSMART-0026",
       "slug": "hscorp",
-      "term": "HSMART–HSO Smart Context Orchestrator Recovery Protocol (HSCORP)",
+      "term": "HSCORP",
       "aliases": [
-        "HSCORP",
+        "HSMART–HSO Smart Context Orchestrator Recovery Protocol",
         "Smart Context Orchestrator Recovery Protocol"
       ],
       "expansion": "HSMART–HSO Smart Context Orchestrator Recovery Protocol",
