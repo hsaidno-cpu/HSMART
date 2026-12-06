@@ -75,6 +75,30 @@ class HSCORPTests(unittest.TestCase):
             errors = vm(broken, temp_root)
         self.assertTrue(any("unresolved endpoint" in e for e in errors))
 
+    def test_malformed_yaml_container_shapes_return_validation_errors(self):
+        import shutil
+        import tempfile
+        import yaml
+
+        cases = [
+            ("graph-section", "graph", {"graph": []}, "dependency graph: graph must be an object"),
+            ("edges-container", "graph", {"graph": {"nodes": [], "edges": {}}}, "dependency graph: edges must be a list"),
+            ("nodes-container", "graph", {"graph": {"nodes": {}, "edges": []}}, "dependency graph: nodes must be a list"),
+            ("evidence-container", "evidence", {"evidence": {}}, "evidence registry: evidence must be a list"),
+        ]
+        for name, target, payload, expected in cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
+                temp_root = Path(tmp) / "hscorp"
+                shutil.copytree(HSCORP_ROOT, temp_root)
+                relative = "context-recovery/DEPENDENCY_GRAPH.yaml" if target == "graph" else "context-recovery/EVIDENCE_REGISTRY.yaml"
+                (temp_root / relative).write_text(yaml.safe_dump(payload), encoding="utf-8")
+                errors = validate_manifest(copy.deepcopy(self.manifest), temp_root)
+                self.assertTrue(any(expected in error for error in errors), errors)
+
+    def test_non_object_manifest_returns_controlled_error(self):
+        errors = validate_manifest([])
+        self.assertTrue(any("manifest schema" in error for error in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()
