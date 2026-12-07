@@ -23,7 +23,7 @@ This HSMART document is an integration contract, not a duplicate policy source. 
 
 ## 3. Events that must stop for owner action
 
-HSMART adapters and UEDE must request explicit GOV-01 approval before protected-branch merge where required, identity/access/policy/secret/audit changes, production deployment, destructive migration/deletion, KM gate acceptance or advancement, PRE baseline/acceptance modification, and autonomy-tier expansion.
+HSMART adapters, UEDE-coordinated work and HACP-managed operations must obtain the explicit GOV-01 decision required for protected-branch merge, identity/access/policy/secret/audit changes, production deployment, destructive migration/deletion, KM gate acceptance or advancement, PRE baseline/acceptance modification, and autonomy-tier expansion. UEDE coordinates the work; HACP enforces HSO operational gates; neither replaces GOV-01.
 
 A separate manual-action request is required when a human must complete an external login, account-level setting, credential configuration or GitHub UI step that the connected tooling cannot safely complete. Never request that secrets be pasted into chat or Notion.
 
@@ -78,3 +78,9 @@ The Notion Human Action & Approval Inbox has been created. This document does no
 - [ ] HSMART KM/security/production gates remain intact.
 - [ ] No notification or service is claimed live without delivery evidence.
 - [ ] Every HSMART project response includes a next-work recommendation and ready-to-copy next prompt.
+
+## 9. UEDE and HACP ownership boundary
+
+UEDE is the cross-ecosystem development capability and coordination model. It does not own a separate policy engine, dispatch authority, durable operational action ledger or approval mechanism. HACP is the single HSO-owned operational control plane for governed dispatch, operational state, action lifecycle, verification and recovery. HSMART keeps its platform/security authority; PRE keeps roadmap semantics; GOV-01 remains the only human owner-level approval authority.
+
+This document is an HSMART integration contract only. It does not activate HACP, UEDE runtime, automated approval enforcement, GitHub event delivery or any HSMART service.

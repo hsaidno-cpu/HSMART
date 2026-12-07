@@ -10,7 +10,8 @@ Adopt a **hybrid, federated-repository architecture**:
 
 - HSMART and HSO are one logically unified, mutually developing ecosystem.
 - Keep HSMART and HSO in their existing canonical repositories. Do not merge them into a monorepo or transfer HSO source into HSMART at this stage.
-- UEDE is a shared logical development control plane, implemented as modular components with explicit contracts and adapters. It may be deployed as an independently scalable service, while using HSMART platform services and HSO capabilities.
+- UEDE is the cross-ecosystem development capability and coordination model: it coordinates roadmap-directed work and capability evolution across HSMART and HSO, but it is not an independent operational control plane and does not own authoritative dispatch, durable execution state, the operational action ledger, or operational policy enforcement.
+- HACP is the single HSO-owned operational control plane. It owns HSO operational policy/decision handling, governed dispatch, action lifecycle, event handling, execution state, verification/closure and recovery interfaces. This defines target ownership; it does not claim that all HACP modules are implemented or deployed.
 - PRE is the authoritative direction-setting and progress-evaluation source. UEDE consumes approved roadmap state and writes execution evidence through governed interfaces; it must not silently redefine strategic objectives, acceptance criteria, or authority.
 - HSO supplies the engineering capabilities (skills, plugins, subskills, scripts, agents, orchestration and specialist workflows) that UEDE discovers and invokes to develop both HSMART and HSO.
 - HSMART supplies shared foundation services (identity, authorization, registry, API/MCP gateway, data, secrets, audit, runtime and policy) as they become implemented and accepted.
@@ -36,7 +37,8 @@ Therefore:
 |---|---|---|
 | HSMART | Shared platform foundation, identity, policy, data, registry, distribution/gateway, execution services, audit and platform governance | HSO plugin source ownership or strategic PRE roadmap decisions |
 | HSO | Ecosystem capability catalog, plugin/skill/subskill/script/agent orchestration, routing, capability selection, engineering workflows and adapters | HSMART core security policy, identity authority, PRE strategic baseline |
-| UEDE | Cross-ecosystem development control loop, task selection, execution coordination, verification orchestration, evidence reconciliation and capability-gap detection | Independent authority to change governance, grant itself privileges, approve its own critical changes |
+| UEDE | Cross-ecosystem development capability and coordination model: roadmap-directed task decomposition, capability coordination, verification requirements and evidence reconciliation | Operational dispatch, durable action/execution state, HSO policy enforcement, independent approval authority |
+| HACP | HSO-owned operational control plane: policy/decision handling, governed dispatch, operational event/action ledger, execution state, verification/closure and recovery | HSMART platform policy/identity authority, PRE roadmap semantics, canonical plugin identity/source ownership |
 | PRE | Roadmap lifecycle, objectives, phases, milestones, dependencies, baseline, evaluation, adaptation and closure | Code execution, repository write authority, independent acceptance of its own implementation |
 | GitHub | Canonical source, branch/PR history, CI results and merged engineering evidence | Notion roadmap authority or runtime truth beyond evidence actually recorded |
 | Notion | Human-readable project control and PRE records, decisions, operational context | Canonical source code or proof of a CI/runtime result not linked to evidence |
@@ -47,13 +49,13 @@ UEDE should be composed of bounded modules behind versioned interfaces:
 
 1. **Roadmap Adapter & Intelligence** — reads PRE roadmap versions, approved work items, dependencies, gates and acceptance criteria.
 2. **Capability Discovery & Registry Adapter** — queries HSO catalog and capability state; filters by owner, version, host compatibility, trust, rights, permissions and readiness.
-3. **Task Decomposition & Policy Planner** — turns an eligible roadmap item into a bounded execution plan and explicit acceptance mapping.
-4. **Workflow Controller** — manages scheduling, idempotency, leases, retries, cancellation, timeout, durable state and recovery.
-5. **Engineering Worker Adapter** — dispatches approved work to OpenHands or another replaceable worker inside isolated workspaces.
-6. **Verification & Assurance Coordinator** — runs repository-native tests, CI, contract checks, security checks and independent evidence review.
-7. **Evidence & Roadmap Reconciler** — records commit SHA, PR, workflow run, test results, review disposition and roadmap transition evidence.
+3. **Task Decomposition & Plan Proposal** — turns an eligible roadmap item into a bounded plan and explicit acceptance mapping; it proposes work but does not grant permission or enforce HSO operational policy.
+4. **HACP Operational Adapter** — submits a scoped work/dispatch request to HSO's HACP and consumes its governed status; UEDE does not own scheduling, leases, retries, cancellation, durable action state or dispatch.
+5. **Engineering Worker Interface** — defines the approved work package and worker requirements for HACP-mediated execution in an isolated workspace; it does not dispatch workers directly.
+6. **Verification Requirements Coordinator** — maps acceptance criteria to repository-native tests, CI, contract/security checks and independent evidence requirements; operational verification state remains with HACP and the owning repository.
+7. **Evidence & Roadmap Reconciliation** — reconciles commit SHA, PR, workflow run, test results, review disposition and roadmap evidence without inventing acceptance.
 8. **Capability Evolution Manager** — detects missing capabilities and proposes new HSO skills/plugins/scripts or HSMART services, subject to source rights, tests and approval.
-9. **Governance Guard** — enforces identity, least privilege, risk tier, approval policy, immutable audit and protected recovery controls.
+9. **Governance & Authority Interface** — requests applicable policy/approval decisions from HACP, HSMART platform controls and GOV-01; it does not create a parallel policy engine, approval authority or audit ledger.
 
 No module may treat a planned service as deployed merely because its interface is documented.
 
@@ -111,14 +113,14 @@ This is bidirectional collaboration, not an uncontrolled circular dependency. Sh
 | A0 Observe | Read roadmaps, catalog, repository status and CI evidence; report drift/blockers | No write |
 | A1 Prepare | Decompose tasks, generate briefs/plans, create test plans and propose changes | Human review before execution where policy requires |
 | A2 Execute | Create isolated branch/workspace, edit files, run tests, open draft PR | Scoped credentials and execution policy |
-| A3 Low-risk delivery | Merge/release only pre-authorized low-risk changes after all required gates | Explicit pre-approved policy; exact-head checks |
+| A3 Governed delivery preparation | Prepare release candidates, deployment plans and evidence packages; update draft PRs | Bounded preparation policy and exact-head evidence only; no merge, publication, release or deployment permission |
 | A4 Critical governance | Change identity, authorization, secrets, audit, protected branch, roadmap baseline, acceptance rules, production security or destructive data operations | Human approval by designated authority; no self-approval |
 
 Initial rollout should be A0 then A1, followed by a narrow A2 pilot. Do not enable A3/A4 as a blanket permission.
 
 ## 9. Safety, integrity and anti-recursion controls
 
-- Separate the UEDE control plane from mutable engineering workers.
+- Keep UEDE as the cross-ecosystem coordination model, separate from mutable engineering workers. HACP remains the HSO operational control plane and must not delegate its control authority to a worker.
 - Workers receive short-lived, repository-scoped credentials; no broad service-role or production secrets.
 - Every execution has an immutable work ID, idempotency key, lease, timeout, resource budget and bounded retry policy.
 - Every code result is tied to exact repository, branch, commit SHA, PR and CI run.
@@ -161,7 +163,7 @@ Do not:
 - make HSO bypass HSMART identity/security/policy contracts;
 - deploy a third independent platform with duplicate identity, catalog, secrets or audit authority.
 
-A small standalone UEDE runtime/deployment may be appropriate, but it is not a third source-of-truth repository by default. Keep the runtime replaceable and the logical control plane governed by the unified ecosystem.
+A dedicated UEDE coordination component may be appropriate, but it is not a third source-of-truth repository or a second operational control plane. It must use HSO-owned HACP for governed HSO dispatch and operational state, and must not duplicate HACP policy, action ledger, identity or audit authority.
 
 Reassess monorepo or repository consolidation only after HSMART KM foundation gates, HSO canonical-source/rights controls, cross-repository contracts, CI and rollback are proven. A repository merge is not a prerequisite for unified operation.
 
@@ -239,7 +241,7 @@ The PRE/roadmap audit currently finds an HSO Master Roadmap & Milestones Notion 
 
 ### 15.3 Mandatory integration invariants
 
-1. **One delivery path:** UEDE schedules and supervises work inside existing repository branches, PRs, CI and acceptance systems. It does not create an alternate merge lane, parallel roadmap, shadow catalog or duplicate execution ledger.
+1. **One delivery path:** UEDE coordinates development scope and acceptance mapping; HACP governs HSO operational dispatch and execution state inside existing repository branches, PRs, CI and acceptance systems. Neither creates an alternate merge lane, parallel roadmap, shadow catalog or duplicate source of truth.
 2. **One human decision authority:** GOV-01 is the sole human approval authority defined for HSMART/HSO. No second human engineering reviewer or separate human security approver is required. Technical reviews, AI assurance, tests and security checks are supporting evidence, not human approval and not a fabricated GitHub `APPROVED` review.
 3. **No gate inheritance by proximity:** a green UEDE test cannot satisfy a HSMART KM gate, an HSO source-rights gate, a PRE transition gate or a repository protection requirement unless that exact gate explicitly accepts the evidence.
 4. **Read-only before write:** P4/P5 remain read-only. P6 may produce plans, not dispatch. P7/P8 may execute only within a named synthetic scope and explicit credential policy. No production or HSMART foundation write is enabled by architecture acceptance.
@@ -261,3 +263,24 @@ GOV-01 is the sole human decision authority. Human approval is distinct from a m
 Green CI is technical evidence, not approval or KM acceptance. A changed head/base, dependency, policy or PRE revision invalidates the prior action request. HSMART KM gates, service acceptance, security and production controls remain unchanged. No second human reviewer/approver is introduced and no AI may approve its own work.
 
 All HSMART ecosystem responses must state whether human action is required, show exact links/instructions when applicable, report evidence and finish with one next-work recommendation plus one ready-to-copy Indonesian next prompt. Automated GitHub webhooks, dispatchers and push notifications remain NOT_CONFIGURED until a live end-to-end test proves delivery; the Notion Inbox and explicit assistant response are the currently available record/notification path.
+
+## 16. GOV-01-accepted ownership and canonical contract boundaries (2026-12-08)
+
+The following target ownership model reflects the GOV-01 decisions recorded for MR-0-WP-01.8. It is an architecture/ownership decision, not proof of implementation or deployment.
+
+- **UEDE:** cross-ecosystem development capability and coordination model. It connects approved roadmap intent, task decomposition, HSO capability discovery, cross-repository coordination, verification requirements and evidence reconciliation. UEDE is not a second operational control plane.
+- **HACP:** the single HSO-owned operational control plane for governed operational policy/decision handling, dispatch, action/event lifecycle, execution state, verification/closure and recovery. Its operational capability projection does not replace HSO's canonical plugin/capability identity catalog.
+- **HSO:** retains canonical plugin/capability identity, catalog, child-source ownership, source pointers, rights and distribution boundaries.
+- **HSMART:** retains canonical foundation/platform ownership, including accepted identity, security and shared platform-service contracts. Planned services remain unavailable until their own gates pass.
+- **PRE:** retains roadmap objectives, baseline, milestone semantics, acceptance criteria and transition authority. UEDE/HACP may consume approved snapshots and record execution facts, but cannot redefine PRE state.
+
+### 16.1 One canonical schema per contract
+
+- Each contract/entity has exactly one canonical schema source. Consumers may reference and validate against it; they must not fork, mirror or independently redefine the same contract in another repository.
+- The HSO workflow-plan contract remains HSO-owned and canonical at `contracts/hso-workflow-plan.schema.json`, version `1.0.0`. HSMART/UEDE must consume this contract rather than create a competing HSMART workflow-plan schema.
+- The shared cross-ecosystem `ExecutionReceipt` interchange schema is proposed in HSMART PR #33 at `docs/contracts/uede-execution-receipt.schema.json`. Until PR #33 is reconciled and accepted, this is a proposed canonical location, not an active accepted contract. The intended ownership is HSMART for the shared interchange schema; HSO/HACP consume it for operational ingestion, validation, persistence and lifecycle without creating a duplicate schema.
+- Schema compatibility changes require versioned migration, explicit compatibility tests and owner review; a schema proposal, source file or passing static test alone does not activate a contract.
+
+### 16.2 Merge and autonomy boundary
+
+A3 is delivery preparation only. AI workers and UEDE do not merge PRs, publish releases or deploy services. Any merge/release/deployment decision remains a distinct operation governed by the applicable repository protections and exact GOV-01 authorization. No architecture approval advances HSMART KM gates or HSO runtime acceptance.
