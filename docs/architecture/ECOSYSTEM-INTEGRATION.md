@@ -15,6 +15,23 @@ This document defines how existing and planned products integrate with HSMART wi
 | Universal AI Invocation Gateway | Earlier remote invocation and routing concept | Gateway, Access & Identity, Runtime, Observability | Consolidate into HSMART platform domains; avoid duplicate gateway stacks |
 | External publisher skills/plugins | Third-party ecosystem products | Registry, Marketplace, Evaluation, Runtime, Access | Governed publisher onboarding |
 
+## External development workbench: Open Vetta
+
+Open Vetta is a host integration, not a capability publisher or HSMART first-party product. Its intended role is a supervised local-first workbench for repository engineering, documentation, artifact preparation, PR review and UI prototyping.
+
+The adapter is owned and tracked by HSO, where host-specific packaging and acceptance evidence belong. HSMART remains authoritative for capability identity, authorization, execution policy, evaluation evidence and audit contracts. The proposed relationship is recorded in [ADR-012](adr/ADR-012-open-vetta-development-workbench.md).
+
+Integration constraints:
+- Start with reviewed HSO-authored skills; skills convey procedures, not permissions.
+- Enable MCP only through an authenticated D06 gateway with D08 principal/scope checks. No production gateway is claimed in the current baseline.
+- Keep Vetta plugin SDK and Agent RPC paths gated until their exact host, permission, protocol, isolation and negative-test contracts pass.
+- Treat remote Vetta projects as elevated-risk because upstream documents no remote sandbox; do not use them for privileged or production mutations.
+- Do not use Vetta local automation as a persistent HACP worker.
+- A Vetta confirmation prompt is not a substitute for HACP Action Envelope validation or GOV-01 approval.
+- Preserve Vetta's upstream source pin, Apache-2.0 license and third-party NOTICE/license obligations.
+
+The Vetta adapter begins in PLANNED status. Registration does not indicate a host installation, MCP connection, runtime invocation or capability activation.
+
 ## Integration invariants
 
 1. Each product retains its own repository, release lifecycle, ownership, and product roadmap.
