@@ -13,6 +13,7 @@
 | ADR-009 | Governed multi-publisher marketplace | Accepted baseline |
 | ADR-010 | Immutable release artifacts and provenance | Accepted baseline |
 | ADR-011 | MVP application stack and infrastructure direction | Recommended baseline; formal acceptance pending team, security, operations, budget and accountable-role evidence |
+| ADR-012 | Open Vetta as a governed external development workbench; HSO owns the host adapter | Proposed — pending GOV-01 ratification |
 
 ## Recommended MVP direction
 
@@ -32,5 +33,6 @@ These are recommended defaults for a reversible engineering spike, not an accept
 - Marketplace payment provider and financial/legal model.
 - Public/private licensing and trademark policy.
 - Initial SLO and support commitments.
+- GOV-01 ratification of ADR-012 and the initial Open Vetta adapter scope.
 
 Open decisions require a new ADR or explicit amendment. Do not silently overwrite accepted decisions or interpret a recommendation as an approval.
