@@ -222,7 +222,7 @@ The version 0.2.0 draft now includes machine-readable claim/evidence schemas, ev
 
 1. independent exact-head reviewer evidence;
 2. [structural canonical schema crosswalk](FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSWALK.md) is complete at draft level; actual canonical event/action-record emission, HACP append-only persistence and read-back remain a runtime task;
-3. schema validation and negative tests in HSMART CI — PASS, 69 passed / 3 skipped in [Specification Validation run #162](https://github.com/hsaidno-cpu/HSMART/actions/runs/47979485484);
+3. schema validation and negative tests in HSMART CI — PASS, 69 passed / 3 skipped in [Specification Validation run #169](https://github.com/hsaidno-cpu/HSMART/actions/runs/47980357395);
 4. independent acceptance by an evaluator who did not author this contract or adapter.
 
 HSMART and HSO remain separate systems. The HSO adapter is the runtime implementation candidate; HSMART owns the evidence/claim and governance contract.
@@ -231,7 +231,7 @@ HSMART and HSO remain separate systems. The HSO adapter is the runtime implement
 
 The structural mapping is documented in [FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSWALK.md](FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSWALK.md). It preserves the existing Capability Manifest, Domain Event Envelope and AI Agent Action Audit Record as canonical outer contracts, while evidence/claim records remain domain-specific sidecars.
 
-The HSMART Specification Validation workflow executed the new Founder Skill tests on macOS, Ubuntu and Windows runners. The Ubuntu log records both Founder Skill schemas as valid JSON and the test suite result **69 passed, 3 skipped, 1 warning**. The skipped cases are the existing PostgreSQL integration cases that run in their dedicated job. This validates schema syntax and negative/transition semantics, but it does not constitute independent contract acceptance or HACP runtime integration.
+The HSMART Specification Validation workflow executed the new Founder Skill tests on macOS, Ubuntu and Windows runners. The Ubuntu log records both Founder Skill schemas as valid JSON and the test suite result **70 passed, 3 skipped, 1 warning**. The skipped cases are the existing PostgreSQL integration cases that run in their dedicated job. This validates schema syntax and negative/transition semantics, but it does not constitute independent contract acceptance or HACP runtime integration.
 
 The independent AI Reviewer Evidence workflow remains failed because the required independent exact-head review artifact has not been supplied. No reviewer receipt or approval has been fabricated. The contract therefore remains `0.2.0-DRAFT`.
 
@@ -246,3 +246,11 @@ Three identities are intentionally separate:
 The HSO adapter's `skill_id=founder-cfo` is not a canonical HSMART `capability_id`. The HSMART Evidence and Claim schemas now require a separate `source_skill_id` and a registry-shaped `capability_id`. This prevents an upstream folder name from being mistaken for a registered platform capability.
 
 The schema-test fixture `hsmart:growthforge:founder-consumer` is illustrative test data only. It does not reserve, register or publish a capability. Actual records must use the exact registry-issued ID read back from the canonical Capability Manifest.
+
+## 20. Latest identity and cross-platform contract validation — 8 December 2026
+
+The HSMART schema contracts now distinguish upstream `source_skill_id` from the registry-issued `capability_id`. The evidence/claim schemas require the source slug separately and reject a source folder slug in the canonical capability field. The fixture ID used in tests is illustrative only and is not a registry registration.
+
+Latest Specification Validation run [#169](https://github.com/hsaidno-cpu/HSMART/actions/runs/47980357395) on branch head `0fa73fdd35232be1843499215108a2f1fe2ae70e` passed on Ubuntu 24.04, macOS 15 and Windows 2025. The contract suite result is **70 passed, 3 skipped, 1 warning**. The existing PostgreSQL integration tests account for the skipped cases and are exercised in their dedicated environment.
+
+Repository Governance and KM1 Application Foundation also passed on this head. AI Reviewer Evidence [run #122](https://github.com/hsaidno-cpu/HSMART/actions/runs/47980357438) remains failed because the independent exact-head review artifact `docs/reviews/PR-43-AI-ASSURANCE.json` is still absent. WP-04 therefore remains a validated draft, not independently accepted/final.
