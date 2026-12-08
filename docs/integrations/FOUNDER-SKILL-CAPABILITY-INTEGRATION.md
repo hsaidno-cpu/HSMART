@@ -118,9 +118,9 @@ These are proposed semantics; they do not alter existing HSMART lifecycle vocabu
 |---|---|---|
 | G0 Source identity & rights | Exact owner, commit, license notice, complete source tree | STATIC SOURCE REVIEWED |
 | G1 Reproducible package | Exact archive, file manifest, SHA-256 and replayed extraction | BLOCKED — archive bytes/digest pending |
-| G2 Reliability | Upstream suite plus independent adapter regression/golden/negative tests | PARTIAL — adapter tests added; upstream suite not yet evidenced |
+| G2 Reliability | Upstream suite plus adapter regression/golden/negative tests | PASS for pinned upstream 29/29 and HSO adapter suite 293/293 at cited CI heads; new exact-head re-run remains pending |
 | G3 Security | Untrusted-input tests, prompt-injection resistance, least privilege, sandbox | PARTIAL — fail-closed OCI controls specified/implemented; adversarial host test pending |
-| G4 Capability contract | Portable input/output schema, GrowthForge ownership, no overlap | IMPLEMENTED_DRAFT_0.2 — awaiting canonical reconciliation/independent review |
+| G4 Capability contract | Portable input/output schema, GrowthForge ownership, canonical contract crosswalk | IMPLEMENTED_DRAFT_0.2 + SCHEMA TESTS PASS; independent review and host-side acceptance pending |
 | G5 Host invocation | Named host indexes and invokes intended capability with read-back | NOT_CONFIGURED — approval verifier and host not connected |
 | G6 Operational proof | Repeated runs, monitoring, recovery, independent acceptance | NOT_RUN |
 
@@ -221,8 +221,16 @@ A PR-head CI pass is not main-branch verification. A source pin is not a runtime
 The version 0.2.0 draft now includes machine-readable claim/evidence schemas, evidence-origin versus verification-state separation, simulation firewall, GrowthForge ownership, projection semantics, immutable provenance requirements and the HSO adapter boundary. It remains a **draft** pending:
 
 1. independent exact-head reviewer evidence;
-2. reconciliation with canonical HSMART event, capability, evidence, AI action-record and lifecycle schemas;
-3. schema validation and negative tests in HSMART CI;
+2. [structural canonical schema crosswalk](FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSWALK.md) is complete at draft level; actual canonical event/action-record emission, HACP append-only persistence and read-back remain a runtime task;
+3. schema validation and negative tests in HSMART CI — PASS, 69 passed / 3 skipped in [Specification Validation run #162](https://github.com/hsaidno-cpu/HSMART/actions/runs/47979485484);
 4. independent acceptance by an evaluator who did not author this contract or adapter.
 
 HSMART and HSO remain separate systems. The HSO adapter is the runtime implementation candidate; HSMART owns the evidence/claim and governance contract.
+
+## 18. Canonical schema crosswalk and CI evidence — 8 December 2026
+
+The structural mapping is documented in [FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSWALK.md](FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSWALK.md). It preserves the existing Capability Manifest, Domain Event Envelope and AI Agent Action Audit Record as canonical outer contracts, while evidence/claim records remain domain-specific sidecars.
+
+The HSMART Specification Validation workflow executed the new Founder Skill tests on macOS, Ubuntu and Windows runners. The Ubuntu log records both Founder Skill schemas as valid JSON and the test suite result **69 passed, 3 skipped, 1 warning**. The skipped cases are the existing PostgreSQL integration cases that run in their dedicated job. This validates schema syntax and negative/transition semantics, but it does not constitute independent contract acceptance or HACP runtime integration.
+
+The independent AI Reviewer Evidence workflow remains failed because the required independent exact-head review artifact has not been supplied. No reviewer receipt or approval has been fabricated. The contract therefore remains `0.2.0-DRAFT`.
