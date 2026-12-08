@@ -129,3 +129,14 @@ A repository page, skill registry row, submodule, passing static validator or do
 ## 10. Governance
 
 GOV-01 remains the human approval authority for consequential changes. This contract grants no runtime activation, HACP autonomy, merge-to-main, deployment, credential provisioning, permission expansion or production data access. Each such operation requires a separate, exact-scope approval and evidence record.
+
+
+## 11. Notion content synchronization — 8 December 2026
+
+The eleven existing Founder Skill entries in the [ChatGPT Plugin Skill Registry — HSO Migration](https://app.notion.com/p/42599868397f819c82fce68c70a5f5c0) have been populated from the exact upstream `SKILL.md` files at commit `fd9385b0cfe1b96bebce3898fbd506d73eff5a9d`, marked as reusable Notion Skill pages and read back with non-empty content. Their Migration State is now `Imported`.
+
+Five pages have attached supporting-file packs containing the original skill-directory assets: Founder Board (`lenses.md`); Founder CFO (`example.json`, `unit_economics.py`); Founder Consumer (`customer.example.json`, `panel.py`, `pitch.example.md`); Founder Pricing (`van_westendorp.py`); Founder Plan (`compile.py`). Source blob identities and all Notion destinations are recorded in the HSO file `integrations/founder-skill/docs/NOTION-CONTENT-SYNC.md` and adoption record [FSK-ADP-001](https://app.notion.com/p/43099868397f8125a879c8cbd797a0b1).
+
+`Imported` means instruction/supporting-file content is present. It does not mean the skills are enabled, automatically invoked, executable by HSO, independently verified, or production-ready. No enabled-skill setting, runtime, credential, access, or governance control was changed.
+
+The HSMART gates remain unchanged: G1 reproducible archive digest BLOCKED; G2 reliability NOT_RUN; G3 security NOT_RUN; G4 capability contract DRAFT; G5 host invocation NOT_CONFIGURED; G6 operational proof NOT_RUN.
