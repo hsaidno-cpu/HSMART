@@ -139,7 +139,7 @@ Five pages have attached supporting-file packs containing the original skill-dir
 
 `Imported` means instruction/supporting-file content is present. It does not mean the skills are enabled, automatically invoked, executable by HSO, independently verified, or production-ready. No enabled-skill setting, runtime, credential, access, or governance control was changed.
 
-The HSMART gates remain unchanged: G1 reproducible archive digest BLOCKED; G2 reliability NOT_RUN; G3 security NOT_RUN; G4 capability contract DRAFT; G5 host invocation NOT_CONFIGURED; G6 operational proof NOT_RUN.
+The gate table in section 9 is the controlling current state: G1 source archive digest BLOCKED; G2 PARTIAL (adapter regressions added, upstream test suite not evidenced); G3 PARTIAL (fail-closed isolation controls implemented, host adversarial acceptance pending); G4 IMPLEMENTED_DRAFT_0.2; G5 NOT_CONFIGURED; G6 NOT_RUN.
 
 ## 12. HSO adapter implementation boundary — 8 December 2026
 
