@@ -116,7 +116,8 @@ def founder_skill_simulated_evidence() -> dict[str, Any]:
         "evidence_class": "SIMULATED",
         "subject": "Synthetic buyer panel response distribution",
         "scope": {
-            "capability_id": "founder-consumer",
+            "capability_id": "hsmart:growthforge:founder-consumer",
+            "source_skill_id": "founder-consumer",
             "decision_scope": "Explore offer objections before field validation",
             "geography": "Makassar, Indonesia",
             "period_start": None,
@@ -153,7 +154,8 @@ def founder_skill_simulated_evidence() -> dict[str, Any]:
 def founder_skill_claim(evidence_class: str = "SIMULATED", state: str = "EVIDENCE_VERIFIED") -> dict[str, Any]:
     return {
         "claim_id": "FSK-CL-001",
-        "capability_id": "founder-consumer",
+        "capability_id": "hsmart:growthforge:founder-consumer",
+        "source_skill_id": "founder-consumer",
         "claim_statement": "Synthetic respondents indicated exploratory interest in the offer",
         "claim_scope": {"decision": "Decide which offer hypotheses to test", "geography": "Makassar, Indonesia", "period": None},
         "asserted_value": 0.62,
