@@ -23,7 +23,8 @@ The Founder Skill schemas add domain meaning that the generic records deliberate
 |---|---|---|
 | `evidence_id` | Domain Event Envelope `data`; AI Action Record `evidence.evaluation_references` / `artifact_digests` | Store stable sidecar ID and immutable content digest as references. |
 | `claim_id` | Domain Event Envelope `data`; AI Action Record `evidence.finding_references` / `evaluation_references` | Claim state transitions are events; never overwrite a prior claim record. |
-| `capability_id` | Capability Manifest `metadata.id`; Event Envelope `aggregateId` | Use the exact registry-issued manifest ID. Do not invent a second ID namespace or equate a package folder with a registered capability. |
+| `capability_id` | Capability Manifest `metadata.id`; Event Envelope `aggregateId` | Must be the exact registry-issued HSMART ID (pattern `hsmart:<namespace>:<id>`). It is not the upstream source folder slug. |
+| `source_skill_id` | AI Action Record `provenance.skills[].skill_id`; Founder Skill Evidence/Claim sidecars | Preserve the exact source slug such as `founder-cfo` or `founder-consumer`. Keep it separate from the registry-issued `capability_id`. |
 | `provenance.source_commit_sha` | AI Action Record `provenance.skills[].source_reference` and `content_digest`; `evidence.source_references` | Preserve exact upstream repository, commit and immutable source digest in the sidecar and reference it in the action record. |
 | `provenance.input_sha256` / `output_sha256` | AI Action Record `tool_invocations[].input_digest` / `output_digest`; `evidence.artifact_digests` | Prefix canonical audit digests as `sha256:<hex>` where the canonical action-record schema requires it. |
 | `evidence_class` | Founder Skill Evidence Record | Keep evidence origin/method in the sidecar. Do not overload generic event type or action result. |
@@ -38,7 +39,8 @@ The Founder Skill schemas add domain meaning that the generic records deliberate
 The canonical schema at `docs/contracts/capability-manifest.schema.json` requires `apiVersion`, `kind`, `metadata` and `spec`.
 
 A future registered Founder Skill capability MUST:
-- use the existing registry-issued `metadata.id` as `capability_id`;
+- use the existing registry-issued `metadata.id` as `capability_id` (pattern `hsmart:<namespace>:<id>`); 
+- preserve the upstream folder identity such as `founder-cfo` in `source_skill_id`; never place that slug in `capability_id`;
 - declare `kind=Skill` only if the registered artifact is genuinely a skill, not a Python script or orchestration service;
 - list only interfaces that actually exist in `spec.interfaces` (`mcp`, `rest`, `sdk`, `webhook`, or `native`);
 - set `spec.security.sandboxRequired=true` for the deterministic Python executor path and `networkEgress=none` for the current offline OCI design;
@@ -57,6 +59,7 @@ The proposed sidecar event payload (draft; event type vocabulary requires a sepa
 ```json
 {
   "capabilityId": "<registry-issued Capability Manifest metadata.id>",
+  "sourceSkillId": "founder-consumer",
   "evidenceRef": "<stable evidence_id>",
   "evidenceSha256": "<64 lowercase hex>",
   "claimRef": "<stable claim_id or null>",
@@ -79,7 +82,7 @@ The canonical schema at `docs/contracts/ai-agent-action-record.schema.json` rema
 - `policy_decision`: HACP allow/deny/hold result and policy version.
 - `target`: HSO repository, branch, base/head SHA, source path and named environment.
 - `action`: exact operation, mutating state, result and before/after digests.
-- `provenance.skills`: Founder Skill ID/version/source reference/source digest.
+- `provenance.skills`: upstream `source_skill_id`/version/source reference/source digest; the registered capability identity is separately the Capability Manifest `metadata.id`.
 - `provenance.tools` and `tool_invocations`: executor, provider, OCI image digest, run ID, request, input/output digests, timestamps and secret exposure state.
 - `evidence`: source references, CI run, independent-evaluator receipt, finding references and artifact digests.
 - `outcome`: result and explicit limitations.
@@ -109,3 +112,14 @@ Still required before WP-04 can be called fully accepted:
 - independent acceptance of the full cross-system contract.
 
 No canonical HSMART schema is replaced or silently revised by this document. HSMART and HSO remain separate systems.
+
+
+## 8. Identity separation rule (added 8 December 2026)
+
+Three different identity spaces must not be collapsed:
+
+1. **Upstream source skill ID**: a folder/skill slug such as `founder-cfo`. The HSO adapter invocation contract calls this field `skill_id`.
+2. **HSMART capability ID**: an ID issued by the canonical Universal Capability Registry, matching `hsmart:<namespace>:<id>`. The HSMART Evidence and Claim schemas call this `capability_id`.
+3. **Execution Action ID**: a unique HACP governance/action-ledger identity for one scoped operation. It is not a skill or capability identifier.
+
+The current HSO feature branch does not create or reserve eleven HSMART capability registry IDs. Therefore its `skill_id` fields must not be copied directly into the HSMART `capability_id` field. Evidence/claim records can only be bound to a registered capability after the registry owner has allocated and read back the canonical ID. A proposed identifier in a test fixture is illustrative, not a registry reservation or published manifest.
