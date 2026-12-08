@@ -37,11 +37,13 @@
       "type": "object",
       "required": [
         "capability_id",
-        "decision_scope"
+        "decision_scope",
+        "source_skill_id"
       ],
       "properties": {
         "capability_id": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^hsmart:[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$"
         },
         "decision_scope": {
           "type": "string"
@@ -65,6 +67,11 @@
             "null"
           ],
           "format": "date"
+        },
+        "source_skill_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^founder-[a-z0-9-]+$"
         }
       }
     },
