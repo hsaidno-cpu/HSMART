@@ -154,5 +154,96 @@
         "null"
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "derived_evidence_class": {
+            "const": "SIMULATED"
+          }
+        },
+        "required": [
+          "derived_evidence_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claim_state": {
+            "not": {
+              "const": "PERFORMANCE_VALIDATED"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_state": {
+            "const": "EVIDENCE_VERIFIED"
+          }
+        },
+        "required": [
+          "claim_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "properties": {
+              "state": {
+                "const": "PASS"
+              },
+              "evaluator_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "receipt_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "claim_state": {
+            "const": "PERFORMANCE_VALIDATED"
+          }
+        },
+        "required": [
+          "claim_state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "derived_evidence_class": {
+            "enum": [
+              "OBSERVED_CUSTOMER_EVIDENCE",
+              "REAL_WORLD_EXPERIMENT"
+            ]
+          },
+          "verification": {
+            "properties": {
+              "state": {
+                "const": "PASS"
+              },
+              "evaluator_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "receipt_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
