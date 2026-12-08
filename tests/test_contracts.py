@@ -185,6 +185,16 @@ def test_simulated_evidence_requires_zero_real_customers() -> None:
     assert_invalid(validator, invalid)
 
 
+def test_source_skill_slug_cannot_be_used_as_registry_capability_id() -> None:
+    evidence = founder_skill_simulated_evidence()
+    evidence["scope"]["capability_id"] = "founder-consumer"
+    assert_invalid(validator_for(FOUNDER_EVIDENCE_SCHEMA_PATH), evidence)
+
+    claim = founder_skill_claim()
+    claim["capability_id"] = "founder-consumer"
+    assert_invalid(validator_for(FOUNDER_CLAIM_SCHEMA_PATH), claim)
+
+
 def test_independent_verification_is_not_an_evidence_class() -> None:
     invalid = founder_skill_simulated_evidence()
     invalid["evidence_class"] = "INDEPENDENTLY_VERIFIED"
