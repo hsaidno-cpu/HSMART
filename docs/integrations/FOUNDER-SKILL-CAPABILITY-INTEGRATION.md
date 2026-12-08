@@ -234,3 +234,15 @@ The structural mapping is documented in [FOUNDER-SKILL-CANONICAL-CONTRACT-CROSSW
 The HSMART Specification Validation workflow executed the new Founder Skill tests on macOS, Ubuntu and Windows runners. The Ubuntu log records both Founder Skill schemas as valid JSON and the test suite result **69 passed, 3 skipped, 1 warning**. The skipped cases are the existing PostgreSQL integration cases that run in their dedicated job. This validates schema syntax and negative/transition semantics, but it does not constitute independent contract acceptance or HACP runtime integration.
 
 The independent AI Reviewer Evidence workflow remains failed because the required independent exact-head review artifact has not been supplied. No reviewer receipt or approval has been fabricated. The contract therefore remains `0.2.0-DRAFT`.
+
+## 19. Identity separation: source skill, registered capability and Action ID
+
+Three identities are intentionally separate:
+
+- `skill_id`: upstream Founder Skill source slug, for example `founder-cfo`. HSO's adapter invocation/receipt uses this identity to select one source skill.
+- `capability_id`: canonical HSMART Universal Capability Registry ID, following the manifest identity pattern `hsmart:<namespace>:<id>`. It is assigned only by the registry's authorized process.
+- `action_id`: HACP's unique Action Ledger/governance ID for one bounded execution. It binds approval, exact target, scope and receipt.
+
+The HSO adapter's `skill_id=founder-cfo` is not a canonical HSMART `capability_id`. The HSMART Evidence and Claim schemas now require a separate `source_skill_id` and a registry-shaped `capability_id`. This prevents an upstream folder name from being mistaken for a registered platform capability.
+
+The schema-test fixture `hsmart:growthforge:founder-consumer` is illustrative test data only. It does not reserve, register or publish a capability. Actual records must use the exact registry-issued ID read back from the canonical Capability Manifest.
