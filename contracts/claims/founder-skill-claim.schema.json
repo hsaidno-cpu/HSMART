@@ -7,6 +7,7 @@
   "required": [
     "claim_id",
     "capability_id",
+    "source_skill_id",
     "claim_statement",
     "claim_scope",
     "asserted_value",
@@ -25,7 +26,8 @@
     },
     "capability_id": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "pattern": "^hsmart:[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$"
     },
     "claim_statement": {
       "type": "string",
@@ -153,6 +155,11 @@
         "string",
         "null"
       ]
+    },
+    "source_skill_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^founder-[a-z0-9-]+$"
     }
   },
   "allOf": [
