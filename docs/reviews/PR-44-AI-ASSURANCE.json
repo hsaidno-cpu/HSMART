@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "report_type": "GOV-11_AI_ASSURANCE",
+  "pr_number": 44,
+  "repository": "hsaidno-cpu/HSMART",
+  "base_sha": "26bf979401499b503fc33f1dbe3247f495ad5659",
+  "reviewed_head_sha": "67acbf3709687f45021bdd71de37a57a5b61c1a9",
+  "review_result": "PASS_WITH_CAVEATS",
+  "reviewer": {
+    "role_id": "GOV-11",
+    "provider": "CodeRabbit",
+    "identity": "coderabbitai[bot]",
+    "review_run_id": "6fc1f3aa-4b09-4714-b8f8-dff502155229",
+    "review_comment_id": 7831383698,
+    "review_comment_url": "https://github.com/hsaidno-cpu/HSMART/pull/44#issuecomment-7831383698"
+  },
+  "review_method": "External automated AI code and architecture review of the exact pull-request diff.",
+  "reviewed_scope": [
+    "docs/architecture/DECISION-LOG.md"
+  ],
+  "reviewed_at": "2026-12-18T05:34:50Z",
+  "review_independence": "CORRELATION_LIMITED_NOT_INDEPENDENT_CERTIFICATION",
+  "github_native_approval": false,
+  "findings": [],
+  "open_blocking_findings": 0,
+  "caveats": [
+    "The review comment states that no actionable comments were generated and assigns a 5/5 score with minimal merge risk.",
+    "The review is an external AI assessment, not a human independent review or independent certification.",
+    "The report is evidence only and does not constitute native GitHub approval, GOV-01 authorization to merge, or deployment authorization.",
+    "The change corrects one ADR-011 summary row to match the existing GOV-01 approval record; deferred provider and procurement decisions remain deferred."
+  ],
+  "disposition": {
+    "actionable_findings": "NONE_REPORTED",
+    "merge_state": "NOT_AUTHORIZED_BY_THIS_REPORT",
+    "deployment_state": "NOT_IN_SCOPE",
+    "next_gate": "GOV-11 evidence validation and separate GOV-01 merge decision"
+  }
+}
