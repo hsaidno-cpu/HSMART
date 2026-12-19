@@ -1,0 +1,70 @@
+metadata:
+  snapshot_id: HSMART-HSO-HSCORP-INIT-20261206-001
+  created_at: "2026-12-06"
+  source_commit_sha: "040d2f77ed57ebcf6ec1a9abc16bd502892506e0"
+  last_verified_at: null
+  authority: "GOV-01 is the sole final human decision authority; this package and ADR-012 remain proposals pending explicit acceptance."
+  integrity_digest: null
+  supersedes: null
+  status: "DRAFT"
+package_id: "HSCORP-RECOVERY-PACKAGE"
+schema_version: "0.1.0"
+project:
+  project_id: "HSMART-HSO"
+  name: "HSMART–HSO Integrated Ecosystem"
+  architectural_owner: "SDGDS"
+  human_authority: "GOV-01"
+recovery_state: "DRAFT_REQUIRES_RECONCILIATION"
+components:
+  - id: "project_identity"
+    path: "PROJECT_IDENTITY.yaml"
+    format: "yaml"
+    required: true
+  - id: "architecture_baseline"
+    path: "ARCHITECTURE_BASELINE.md"
+    format: "markdown"
+    required: true
+  - id: "decision_ledger"
+    path: "DECISION_LEDGER.md"
+    format: "markdown"
+    required: true
+  - id: "operational_snapshot"
+    path: "OPERATIONAL_SNAPSHOT.yaml"
+    format: "yaml"
+    required: true
+  - id: "dependency_graph"
+    path: "DEPENDENCY_GRAPH.yaml"
+    format: "yaml"
+    required: true
+  - id: "evidence_registry"
+    path: "EVIDENCE_REGISTRY.yaml"
+    format: "yaml"
+    required: true
+  - id: "continuation_directive"
+    path: "CONTINUATION_DIRECTIVE.md"
+    format: "markdown"
+    required: true
+source_refs:
+  - system: "GitHub"
+    repository: "hsaidno-cpu/HSMART"
+    ref: "main"
+    commit_sha: "26bf979401499b503fc33f1dbe3247f495ad5659"
+    observed_date: "2026-12-06"
+    uri: "https://github.com/hsaidno-cpu/HSMART/commit/26bf979401499b503fc33f1dbe3247f495ad5659"
+  - system: "GitHub"
+    repository: "hsaidno-cpu/HSMART"
+    ref: "fix/adr-011-index-acceptance-reconciliation-20261202"
+    commit_sha: "040d2f77ed57ebcf6ec1a9abc16bd502892506e0"
+    observed_date: "2026-12-06"
+    uri: "https://github.com/hsaidno-cpu/HSMART/commit/040d2f77ed57ebcf6ec1a9abc16bd502892506e0"
+  - system: "GitHub"
+    repository: "hsaidno-cpu/Hypersystem-Orchestrator"
+    ref: "main"
+    commit_sha: "bab0665e817487f68274cb6dc93b15be6bef9440"
+    observed_date: "2026-12-06"
+    uri: "https://github.com/hsaidno-cpu/Hypersystem-Orchestrator/commit/bab0665e817487f68274cb6dc93b15be6bef9440"
+limitations:
+  - "This is an initial proposal package, not a verified current-state snapshot."
+  - "The HSMART main commit observed in this baseline is dated 2026-11-25; later work may exist on branches or other systems."
+  - "The HSO main commit observed in this baseline is dated 2026-12-02; later work may exist on branches or other systems."
+  - "Notion, PostgreSQL/Supabase operational state, Mission Control, and exact-head CI evidence were not independently reconciled for this package."

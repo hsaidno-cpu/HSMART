@@ -1,0 +1,73 @@
+metadata:
+  snapshot_id: HSMART-HSO-HSCORP-INIT-20261206-001
+  created_at: "2026-12-06"
+  source_commit_sha: "040d2f77ed57ebcf6ec1a9abc16bd502892506e0"
+  last_verified_at: null
+  authority: "GOV-01 is the sole final human decision authority; this package and ADR-012 remain proposals pending explicit acceptance."
+  integrity_digest: null
+  supersedes: null
+  status: "DRAFT"
+snapshot:
+  overall_state: "PARTIAL_REQUIRES_RECONCILIATION"
+  observed_date: "2026-12-06"
+  repository_observations:
+    - id: "HSMART-MAIN"
+      repository: "hsaidno-cpu/HSMART"
+      ref: "main"
+      commit_sha: "26bf979401499b503fc33f1dbe3247f495ad5659"
+      commit_date: "2026-11-25T20:51:55Z"
+      observation: "Current main head returned by GitHub during this baseline inspection."
+      state: "OBSERVED"
+      limitations: "Does not include work existing only on open branches or later commits."
+    - id: "HSMART-PR-29"
+      repository: "hsaidno-cpu/HSMART"
+      ref: "pull/29"
+      head_sha: "efa30c78dd787399f23ef0450b8c2b66edaa07ff"
+      state: "MERGED"
+      merged_at: "2026-11-23T09:04:49Z"
+      observation: "SDGDS foundation PR."
+    - id: "HSMART-PR-40"
+      repository: "hsaidno-cpu/HSMART"
+      ref: "fix/adr-011-index-acceptance-reconciliation-20261202"
+      head_sha: "040d2f77ed57ebcf6ec1a9abc16bd502892506e0"
+      state: "OPEN_DRAFT"
+      observation: "ADR-011 decision-index reconciliation; used as the dependency base for this HSCORP proposal."
+    - id: "HSMART-PR-37"
+      repository: "hsaidno-cpu/HSMART"
+      ref: "fix/pc006-migration-rollback-reapply-20261125"
+      head_sha: "9806c35e364b4cb8cce69d73cf489bddff8d06b8"
+      state: "OPEN_DRAFT_OBSERVED"
+      observation: "PostgreSQL migration rollback/reapply work; merge readiness and current checks not assessed in this package."
+    - id: "HSMART-HSO-EFR-BRANCH"
+      repository: "hsaidno-cpu/HSMART"
+      ref: "hso/efr-001-security-baseline-26bf979-20261205"
+      head_sha: "2284ce21a9c143527156ebcc3f78a12880223bac"
+      state: "BRANCH_OBSERVED"
+      observation: "Branch was returned by the repository branch listing; associated PR and exact validation state not reconciled here."
+    - id: "HSO-MAIN"
+      repository: "hsaidno-cpu/Hypersystem-Orchestrator"
+      ref: "main"
+      commit_sha: "bab0665e817487f68274cb6dc93b15be6bef9440"
+      commit_date: "2026-12-02T01:42:22Z"
+      state: "OBSERVED"
+      observation: "Current main head returned by GitHub during this baseline inspection."
+  operational_systems:
+    notion:
+      state: "NOT_CHECKED"
+      authority: "Mirror/reference only where declared by owning source."
+    postgres_supabase:
+      state: "NOT_CHECKED"
+      authority: "No live operational state is claimed by this snapshot."
+    mission_control:
+      state: "NOT_CHECKED"
+      authority: "No live operational state is claimed by this snapshot."
+    ci_exact_head:
+      state: "NOT_CHECKED"
+      authority: "No exact-head CI run was evaluated for this HSCORP package."
+  reconciliation_gaps:
+    - "Reconcile HSMART pull requests, branches and commits created after the observed HSMART main commit."
+    - "Reconcile HSO branches, pull requests, tags and latest commit after 2026-12-02."
+    - "Reconcile current PRE, HSAR, HACP and Mission Control states against their canonical records."
+    - "Verify Notion mirrors and any current PostgreSQL/Supabase operational store."
+    - "Retrieve exact-head CI and reviewer evidence before any milestone or completion claim."
+    - "Replace this proposal baseline with a newly generated snapshot before using it for an actual cross-account handover."

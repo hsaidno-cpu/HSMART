@@ -1,7 +1,7 @@
 # SDGDS — Smart Dictionary & Glossary Database System
 
 **Document ID:** HSMART-SDGDS-001  
-**Version:** 0.1.1  
+**Version:** 0.1.2  
 **Status:** Foundation baseline
 
 ## Purpose
@@ -61,6 +61,14 @@ Domains: Ecosystem & Platform Architecture; Orchestration & Workflow; Registry &
 7. Deprecation preserves historical meaning and points to a successor where possible.
 8. Semantic changes require a version/review update and a concise change rationale.
 
+## Context Continuity System
+
+SDGDS also owns the **Context Continuity System**, a distinct capability area for preserving and reconstructing cross-project knowledge and work context. Its proposed protocol, HSMART–HSO Smart Context Orchestrator Recovery Protocol (HSCORP), is documented at `docs/sdgds/context-continuity/hscorp/` and proposed by ADR-012.
+
+The terminology registry remains the canonical dictionary; HSCORP is not a second glossary, audit database, operational database or source of truth. HSCORP packages reference canonical GitHub commits, accepted ADRs, PRE provenance, HSAR identities, verified Mission Control state and declared mirrors. HSO consumes the protocol for controlled orchestration and handover.
+
+The current HSCORP contribution is a proposed protocol/documentation and package-validation foundation. A production runtime, automatic cross-account handover, signed snapshots, live source adapters and operational synchronization are not implemented or claimed by this entry. The HSCORP terminology entry remains **Proposed** until GOV-01 accepts ADR-012 and the definition is reviewed against the accepted contract.
+
 ## Automation and Notion mirror
 
 The GitHub Actions workflow validates the registry on pull requests and main updates, checks the generated index, runs tests, and performs a scheduled reconciliation. Notion is a mirror, not a second source of truth.
@@ -76,7 +84,7 @@ The Notion sync:
 
 Configure repository Actions secrets \`NOTION_API_TOKEN\` and \`NOTION_GLOSSARY_DATA_SOURCE_ID\`. Share the Notion database with the integration first. Never store tokens in source code, commits, issues, or Notion documentation.
 
-The initial 25-term registry and a successful validation workflow do not prove the entire ecosystem has been inventoried or that Notion automation has run. Production synchronization is verified only after secrets and permissions are configured and a successful workflow run demonstrates create/update/no-op behavior.
+The initial 26-term registry and a successful validation workflow do not prove the entire ecosystem has been inventoried or that Notion automation has run. Production synchronization is verified only after secrets and permissions are configured and a successful workflow run demonstrates create/update/no-op behavior.
 
 ## Roadmap and progress ledger
 
@@ -108,4 +116,4 @@ Do not place secrets or private credentials in glossary entries. Do not reproduc
 
 ## Initial seed and extensions
 
-The first curated seed contains 25 terms. It is not a claim that all ecosystem terminology has been inventoried. Future extensions may include reviewed multilingual definitions, successor/deprecation graphs, conflict reports, graph visualization, candidate extraction from documentation and contracts, change-impact detection, stale-definition alerts, semantic search, and explicit human approval. Candidate extraction may propose terms but must never auto-promote an unreviewed definition to Canonical.
+The first curated seed contains 26 terms. It is not a claim that all ecosystem terminology has been inventoried. Future extensions may include reviewed multilingual definitions, successor/deprecation graphs, conflict reports, graph visualization, candidate extraction from documentation and contracts, change-impact detection, stale-definition alerts, semantic search, and explicit human approval. Candidate extraction may propose terms but must never auto-promote an unreviewed definition to Canonical.
