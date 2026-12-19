@@ -4,7 +4,7 @@
   "pr_number": 44,
   "repository": "hsaidno-cpu/HSMART",
   "base_sha": "26bf979401499b503fc33f1dbe3247f495ad5659",
-  "reviewed_head_sha": "67acbf3709687f45021bdd71de37a57a5b61c1a9",
+  "reviewed_head_sha": "8acacc90900e8bd31be502d3a9075a38101efce5",
   "review_result": "PASS_WITH_CAVEATS",
   "reviewer": {
     "role_id": "GOV-11",
