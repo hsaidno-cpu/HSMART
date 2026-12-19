@@ -12,7 +12,7 @@
 | ADR-008 | Tenant isolation and domain-owned data | Accepted baseline |
 | ADR-009 | Governed multi-publisher marketplace | Accepted baseline |
 | ADR-010 | Immutable release artifacts and provenance | Accepted baseline |
-| ADR-011 | MVP application stack and infrastructure direction | Recommended baseline; formal acceptance pending team, security, operations, budget and accountable-role evidence |
+| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 — internal KM1 technical baseline; procurement and deployment deferred |
 
 ## Recommended MVP direction
 
