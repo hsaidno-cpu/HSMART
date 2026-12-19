@@ -32,6 +32,10 @@ The acceptance establishes the internal KM 1 application-stack direction:
 **This approval does not select or procure a cloud provider, region, identity-provider vendor, KMS/secret-manager vendor, artifact-store vendor, public domain, paid service, production endpoint or spending ceiling.** Those choices remain deferred pending their own evidence and GOV-01 authorization.
 
 ADR-011 acceptance is also **not** KM 1 exit acceptance, proof of a deployed production system, or authorization to provision infrastructure. KM 1 exit remains subject to the exact implementation commit's CI, PostgreSQL integration/migration and assurance evidence, reproducibility requirements and a separate GOV-01 disposition.
+| ADR-011 | MVP application stack and infrastructure direction | Recommended baseline; formal acceptance pending team, security, operations, budget and accountable-role evidence |
+| ADR-012 | Open Vetta as a governed external development workbench; HSO owns the host adapter | Proposed — pending GOV-01 ratification |
+| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 (HSMART-GOV-DEC-2026-11-22-002) — internal KM1 technical baseline; provider/procurement choices deferred |
+| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 — internal KM1 technical baseline; procurement and deployment deferred |
 
 ## Recommended MVP direction
 
@@ -51,5 +55,6 @@ These are accepted internal engineering defaults for KM 1, not an accepted procu
 - Marketplace payment provider and financial/legal model.
 - Public/private licensing and trademark policy.
 - Initial SLO and support commitments.
+- GOV-01 ratification of ADR-012 and the initial Open Vetta adapter scope.
 
 Open decisions require a new ADR or explicit amendment. Do not silently overwrite accepted decisions or interpret a recommendation as an approval.
