@@ -48,6 +48,12 @@ jobs:
       - name: Apply database migrations
         run: alembic upgrade head
       - name: Run application foundation and KM2 pilot tests
+      - name: Verify migration rollback and reapply
+        run: |
+          alembic downgrade base
+          alembic upgrade head
+          alembic current
+      - name: Run application foundation tests
         run: python -m pytest -q tests/application
       - name: Validate CLI entry points
         run: |

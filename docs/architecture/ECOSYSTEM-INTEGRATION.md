@@ -14,6 +14,24 @@ This document defines how existing and planned products integrate with HSMART wi
 | Anatomi Prompt v3 / Octa-Prompt | Prompt engineering and decomposition capability | Registry, Orchestrator, Runtime | Integrate as a separately versioned product |
 | Universal AI Invocation Gateway | Earlier remote invocation and routing concept | Gateway, Access & Identity, Runtime, Observability | Consolidate into HSMART platform domains; avoid duplicate gateway stacks |
 | External publisher skills/plugins | Third-party ecosystem products | Registry, Marketplace, Evaluation, Runtime, Access | Governed publisher onboarding |
+| SDGDS / HSCORP | Context terminology and cross-account/project-context continuity protocol | Documentation & Knowledge, Governance, HSAR/PRE/Mission Control integration, HSO orchestration | Proposed capability; GitHub remains canonical; no production recovery runtime claimed |
+
+## External development workbench: Open Vetta
+
+Open Vetta is a host integration, not a capability publisher or HSMART first-party product. Its intended role is a supervised local-first workbench for repository engineering, documentation, artifact preparation, PR review and UI prototyping.
+
+The adapter is owned and tracked by HSO, where host-specific packaging and acceptance evidence belong. HSMART remains authoritative for capability identity, authorization, execution policy, evaluation evidence and audit contracts. The proposed relationship is recorded in [ADR-012](adr/ADR-012-open-vetta-development-workbench.md).
+
+Integration constraints:
+- Start with reviewed HSO-authored skills; skills convey procedures, not permissions.
+- Enable MCP only through an authenticated D06 gateway with D08 principal/scope checks. No production gateway is claimed in the current baseline.
+- Keep Vetta plugin SDK and Agent RPC paths gated until their exact host, permission, protocol, isolation and negative-test contracts pass.
+- Treat remote Vetta projects as elevated-risk because upstream documents no remote sandbox; do not use them for privileged or production mutations.
+- Do not use Vetta local automation as a persistent HACP worker.
+- A Vetta confirmation prompt is not a substitute for HACP Action Envelope validation or GOV-01 approval.
+- Preserve Vetta's upstream source pin, Apache-2.0 license and third-party NOTICE/license obligations.
+
+The Vetta adapter begins in PLANNED status. Registration does not indicate a host installation, MCP connection, runtime invocation or capability activation.
 
 ## Integration invariants
 
@@ -59,6 +77,22 @@ The prior Gateway concept contributes:
 - controlled logging and observability.
 
 These responsibilities are assigned to D06 Distribution Gateway, D08 Access & Identity, D04 Intelligence Orchestrator, D05 Runtime, and D10 Observability. Build one HSMART gateway path rather than maintaining parallel gateways with duplicated authentication and audit logic.
+
+## SDGDS Context Continuity System — HSCORP
+
+HSMART–HSO Smart Context Orchestrator Recovery Protocol (HSCORP) is proposed as an SDGDS-owned capability under the Context Continuity System. SDGDS owns the protocol, recovery-package contract, semantic context and source-authority rules. HSO is the orchestration and execution consumer; it does not become the owner of canonical project knowledge.
+
+Integration boundaries:
+- **SDGDS/HSCORP:** defines project-context discovery, extraction, normalization, reconstruction, snapshots, integrity validation, source reconciliation, synchronization and recovery verification.
+- **HSAR:** supplies stable component identity, anatomy, ownership and dependency references.
+- **PRE:** supplies process provenance, decision history and audit evidence; HSCORP does not duplicate PRE's audit ledger.
+- **Mission Control:** supplies observed operational state when the operational source and its integrity are verified.
+- **GitHub:** remains canonical for repository content, architecture records and CI references at exact commits.
+- **Notion:** remains a mirror/search surface where declared; it is not a competing source of truth.
+- **HSO:** orchestrates authorized handover and controlled continuation using its own identity and grants.
+- **GOV-01:** retains final human approval authority.
+
+HSCORP transfers context and references, not credentials, account sessions, usage entitlements, tool permissions or approval authority. Recovery defaults to read-only. Incoming accounts/agents authenticate independently and reconcile the package against current canonical sources before continuing. ADR-012 is proposed; automatic account handover, signing, durable storage, live adapters and production runtime are not claimed.
 
 ## Registry migration and bulk ingestion
 

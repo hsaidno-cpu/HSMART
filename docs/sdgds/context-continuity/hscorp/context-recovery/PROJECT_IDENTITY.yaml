@@ -1,0 +1,43 @@
+metadata:
+  snapshot_id: HSMART-HSO-HSCORP-INIT-20261206-001
+  created_at: "2026-12-06"
+  source_commit_sha: "040d2f77ed57ebcf6ec1a9abc16bd502892506e0"
+  last_verified_at: null
+  authority: "GOV-01 is the sole final human decision authority; this package and ADR-012 remain proposals pending explicit acceptance."
+  integrity_digest: null
+  supersedes: null
+  status: "DRAFT"
+project:
+  project_id: "HSMART-HSO"
+  canonical_name: "HSMART–HSO Integrated Ecosystem"
+  hsmart:
+    official_name: "Hypersystem Synchronization & Management Architecture for Revolutionary Technology"
+    repository: "https://github.com/hsaidno-cpu/HSMART"
+  hso:
+    official_name: "Hypersystem-Orchestrator"
+    repository: "https://github.com/hsaidno-cpu/Hypersystem-Orchestrator"
+  relationship: "HSMART and HSO are one integrated ecosystem; HSMART provides the ecosystem/platform foundation and HSO provides orchestration capabilities."
+  scope:
+    - "Architecture, contracts, governance and platform foundations"
+    - "Capability discovery, registry, synchronization and execution orchestration"
+    - "Cross-system knowledge, identity, provenance and audit"
+    - "Cross-account and cross-agent context continuity"
+  exclusions:
+    - "Transferring account credentials, sessions, entitlements or permissions"
+    - "Treating chat transcripts or model memory as canonical project state"
+    - "Automatically approving, merging, deploying or increasing agent autonomy"
+ownership:
+  protocol: "HSCORP"
+  architectural_owner: "SDGDS / Context Continuity System"
+  audit_and_provenance_integration: "PRE"
+  component_identity_and_dependency_integration: "HSAR"
+  operational_state_integration: "Mission Control"
+  execution_and_handover_orchestration: "HSO"
+  human_final_authority: "GOV-01"
+canonical_sources:
+  source_code_and_repository_documents: "Exact GitHub repository commit and path"
+  architecture_decisions: "Accepted ADR plus durable GOV-01 decision record"
+  terminology: "HSMART docs/glossary/terms.json"
+  operational_state: "Verified HSO/Mission Control state store when available"
+  notion: "One-way mirror/reference where declared; not a competing source of truth"
+  conversation_history: "Historical provenance and intent only; never sole authority"
