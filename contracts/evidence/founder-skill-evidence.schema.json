@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hsmart.local/contracts/evidence/founder-skill-evidence.schema.json",
+  "title": "HSMART Founder Skill Evidence Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_id",
+    "evidence_class",
+    "subject",
+    "scope",
+    "created_at",
+    "provenance",
+    "verification"
+  ],
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_class": {
+      "enum": [
+        "SOURCE_BACKED",
+        "USER_SUPPLIED",
+        "ESTIMATED",
+        "SIMULATED",
+        "COMPUTED",
+        "OBSERVED_CUSTOMER_EVIDENCE",
+        "REAL_WORLD_EXPERIMENT"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "capability_id",
+        "decision_scope",
+        "source_skill_id"
+      ],
+      "properties": {
+        "capability_id": {
+          "type": "string",
+          "pattern": "^hsmart:[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$"
+        },
+        "decision_scope": {
+          "type": "string"
+        },
+        "geography": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "period_end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "source_skill_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^founder-[a-z0-9-]+$"
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source_repository",
+        "source_commit_sha",
+        "input_sha256",
+        "output_sha256"
+      ],
+      "properties": {
+        "source_repository": {
+          "type": "string"
+        },
+        "source_commit_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "code_commit_sha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([a-f0-9]{40})?$"
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "method": {
+          "type": "string"
+        },
+        "data_collection_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_published_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "persona_count",
+        "real_customer_count",
+        "prompt_sha256",
+        "pitch_sha256",
+        "customer_sha256"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "persona_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "real_customer_count": {
+          "const": 0
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pitch_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "customer_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "computation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executor_id",
+        "executor_commit_sha",
+        "input_sha256",
+        "output_sha256",
+        "currency",
+        "number_locale"
+      ],
+      "properties": {
+        "executor_id": {
+          "type": "string"
+        },
+        "executor_commit_sha": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "number_locale": {
+          "enum": [
+            "id-ID",
+            "en-US"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "collection_method",
+        "observed_at",
+        "geography",
+        "sampling_frame",
+        "respondent_count",
+        "deidentified",
+        "lawful_basis",
+        "raw_evidence_sha256"
+      ],
+      "properties": {
+        "collection_method": {
+          "enum": [
+            "IN_PERSON_INTERVIEW",
+            "PAID_PREORDER",
+            "WAITLIST_CONVERSION",
+            "LANDING_PAGE_CONVERSION",
+            "CUSTOMER_SURVEY",
+            "TRANSACTIONAL_EVENT"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "geography": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sampling_frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "respondent_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deidentified": {
+          "const": true
+        },
+        "lawful_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raw_evidence_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hypothesis",
+        "design",
+        "unit_of_assignment",
+        "primary_metric",
+        "denominator",
+        "exposure_window",
+        "result_sha256"
+      ],
+      "properties": {
+        "hypothesis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "design": {
+          "enum": [
+            "RANDOMIZED_CONTROLLED",
+            "QUASI_EXPERIMENTAL",
+            "PRE_REGISTERED_FIELD_TEST"
+          ]
+        },
+        "unit_of_assignment": {
+          "type": "string"
+        },
+        "primary_metric": {
+          "type": "string"
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exposure_window": {
+          "type": "string",
+          "minLength": 1
+        },
+        "control_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "treatment_group": {
+          "type": "string"
+        },
+        "result_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "statistical_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainty": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "evaluator_id",
+        "receipt_sha256",
+        "verified_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "NOT_RUN",
+            "PENDING",
+            "PASS",
+            "FAIL",
+            "STALE",
+            "REVOKED"
+          ]
+        },
+        "evaluator_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receipt_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([a-f0-9]{64})?$"
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "SIMULATED"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "simulation"
+        ],
+        "properties": {
+          "simulation": {
+            "required": [
+              "real_customer_count"
+            ],
+            "properties": {
+              "real_customer_count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "COMPUTED"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "computation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "OBSERVED_CUSTOMER_EVIDENCE"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "observation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "REAL_WORLD_EXPERIMENT"
+          }
+        },
+        "required": [
+          "evidence_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "experiment"
+        ]
+      }
+    }
+  ]
+}
