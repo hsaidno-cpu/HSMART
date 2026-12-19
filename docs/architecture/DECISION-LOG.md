@@ -13,6 +13,7 @@
 | ADR-009 | Governed multi-publisher marketplace | Accepted baseline |
 | ADR-010 | Immutable release artifacts and provenance | Accepted baseline |
 | ADR-011 | MVP application stack and infrastructure direction | **Accepted by GOV-01 — internal KM 1 technical baseline (2026-11-22); provider/procurement decisions deferred** |
+| ADR-012 | HSMART–HSO Smart Context Orchestrator Recovery Protocol (HSCORP) | **PROPOSED — pending GOV-01 acceptance; draft implementation only** |
 
 ## ADR-011 approval scope and current boundary
 

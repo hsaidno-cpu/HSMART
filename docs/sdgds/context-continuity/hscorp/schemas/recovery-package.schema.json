@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hsaidno-cpu/HSMART/blob/main/docs/sdgds/context-continuity/hscorp/schemas/recovery-package.schema.json",
+  "title": "HSCORP Recovery Package Manifest",
+  "description": "Schema for the normalized HSCORP package manifest. YAML package manifests are parsed to this data model before validation.",
+  "type": "object",
+  "required": [
+    "metadata",
+    "package_id",
+    "schema_version",
+    "project",
+    "recovery_state",
+    "components",
+    "source_refs"
+  ],
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^HSCORP-[A-Z0-9-]+$"
+    },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "name",
+        "architectural_owner",
+        "human_authority"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architectural_owner": {
+          "const": "SDGDS"
+        },
+        "human_authority": {
+          "const": "GOV-01"
+        }
+      },
+      "additionalProperties": false
+    },
+    "recovery_state": {
+      "enum": [
+        "DRAFT_REQUIRES_RECONCILIATION",
+        "PARTIAL",
+        "READY_FOR_VERIFICATION",
+        "VERIFIED",
+        "HOLD",
+        "INVALID"
+      ]
+    },
+    "components": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "format",
+          "required"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "project_identity",
+              "architecture_baseline",
+              "decision_ledger",
+              "operational_snapshot",
+              "dependency_graph",
+              "evidence_registry",
+              "continuation_directive"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "yaml",
+              "markdown"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "system",
+          "repository",
+          "ref",
+          "commit_sha",
+          "observed_date",
+          "uri"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "observed_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "created_at",
+        "source_commit_sha",
+        "last_verified_at",
+        "authority",
+        "integrity_digest",
+        "supersedes",
+        "status"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_commit_sha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "last_verified_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "integrity_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "DRAFT",
+            "PROPOSED",
+            "SEALED",
+            "VERIFIED",
+            "ACCEPTED",
+            "STALE",
+            "INVALID",
+            "SUPERSEDED",
+            "RECOVERY_REQUIRED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

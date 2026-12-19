@@ -14,6 +14,7 @@ This document defines how existing and planned products integrate with HSMART wi
 | Anatomi Prompt v3 / Octa-Prompt | Prompt engineering and decomposition capability | Registry, Orchestrator, Runtime | Integrate as a separately versioned product |
 | Universal AI Invocation Gateway | Earlier remote invocation and routing concept | Gateway, Access & Identity, Runtime, Observability | Consolidate into HSMART platform domains; avoid duplicate gateway stacks |
 | External publisher skills/plugins | Third-party ecosystem products | Registry, Marketplace, Evaluation, Runtime, Access | Governed publisher onboarding |
+| SDGDS / HSCORP | Context terminology and cross-account/project-context continuity protocol | Documentation & Knowledge, Governance, HSAR/PRE/Mission Control integration, HSO orchestration | Proposed capability; GitHub remains canonical; no production recovery runtime claimed |
 
 ## Integration invariants
 
@@ -59,6 +60,22 @@ The prior Gateway concept contributes:
 - controlled logging and observability.
 
 These responsibilities are assigned to D06 Distribution Gateway, D08 Access & Identity, D04 Intelligence Orchestrator, D05 Runtime, and D10 Observability. Build one HSMART gateway path rather than maintaining parallel gateways with duplicated authentication and audit logic.
+
+## SDGDS Context Continuity System — HSCORP
+
+HSMART–HSO Smart Context Orchestrator Recovery Protocol (HSCORP) is proposed as an SDGDS-owned capability under the Context Continuity System. SDGDS owns the protocol, recovery-package contract, semantic context and source-authority rules. HSO is the orchestration and execution consumer; it does not become the owner of canonical project knowledge.
+
+Integration boundaries:
+- **SDGDS/HSCORP:** defines project-context discovery, extraction, normalization, reconstruction, snapshots, integrity validation, source reconciliation, synchronization and recovery verification.
+- **HSAR:** supplies stable component identity, anatomy, ownership and dependency references.
+- **PRE:** supplies process provenance, decision history and audit evidence; HSCORP does not duplicate PRE's audit ledger.
+- **Mission Control:** supplies observed operational state when the operational source and its integrity are verified.
+- **GitHub:** remains canonical for repository content, architecture records and CI references at exact commits.
+- **Notion:** remains a mirror/search surface where declared; it is not a competing source of truth.
+- **HSO:** orchestrates authorized handover and controlled continuation using its own identity and grants.
+- **GOV-01:** retains final human approval authority.
+
+HSCORP transfers context and references, not credentials, account sessions, usage entitlements, tool permissions or approval authority. Recovery defaults to read-only. Incoming accounts/agents authenticate independently and reconcile the package against current canonical sources before continuing. ADR-012 is proposed; automatic account handover, signing, durable storage, live adapters and production runtime are not claimed.
 
 ## Registry migration and bulk ingestion
 
