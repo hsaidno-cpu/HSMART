@@ -14,6 +14,8 @@
 | ADR-010 | Immutable release artifacts and provenance | Accepted baseline |
 | ADR-011 | MVP application stack and infrastructure direction | Recommended baseline; formal acceptance pending team, security, operations, budget and accountable-role evidence |
 | ADR-012 | Open Vetta as a governed external development workbench; HSO owns the host adapter | Proposed — pending GOV-01 ratification |
+| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 (HSMART-GOV-DEC-2026-11-22-002) — internal KM1 technical baseline; provider/procurement choices deferred |
+| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 — internal KM1 technical baseline; procurement and deployment deferred |
 
 ## Recommended MVP direction
 
