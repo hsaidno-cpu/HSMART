@@ -13,6 +13,7 @@ from hsmart_platform.adapters.hso_capability_discovery import (
     HsoCatalogIntegrityError,
     HsoCatalogNotConfigured,
     HsoCapabilityDiscoveryAdapter,
+    _parity,
 )
 
 
@@ -162,6 +163,52 @@ def test_source_and_platform_match_is_not_misclassified_as_version_drift() -> No
     docs[CATALOG_PATHS["plugins"]] = plugins
     result = HsoCapabilityDiscoveryAdapter(FakeCatalogTransport(docs)).discover()
     assert "PLUGIN_PLATFORM_VERSION_ALIGNMENT_NOT_CLEARED" not in result.descriptors[0]["eligibility"]["blockers"]
+
+
+
+
+def test_declared_and_expanded_skill_counts_are_reported_separately() -> None:
+    docs = _documents()
+    plugin_doc = dict(docs[CATALOG_PATHS["plugins"]])
+    plugin = dict(plugin_doc["plugins"][0])
+    plugin["instruction_skill_count"] = 4
+    plugin_doc["plugins"] = [plugin]
+    docs[CATALOG_PATHS["plugins"]] = plugin_doc
+
+    snapshot = dict(docs[CATALOG_PATHS["instructions"]])
+    group = dict(snapshot["plugins"][0])
+    group["skill_count"] = 4
+    snapshot["plugins"] = [group]
+    snapshot["total_skill_records"] = 4
+    snapshot["declared_skill_count"] = 4
+    snapshot["nested_skill_metadata_count"] = 2
+    snapshot["unexpanded_skill_declarations"] = 2
+    docs[CATALOG_PATHS["instructions"]] = snapshot
+
+    result = HsoCapabilityDiscoveryAdapter(FakeCatalogTransport(docs)).discover()
+    assert result.declared_skill_count == 4
+    assert result.skill_count == 2
+    assert result.unexpanded_skill_count == 2
+    assert result.to_dict()["counts"]["declaredSkillRecords"] == 4
+    assert result.to_dict()["counts"]["unexpandedSkillDeclarations"] == 2
+
+
+def test_unexpanded_declarations_are_not_mislabeled_as_content_drift() -> None:
+    parity = _parity(
+        {"instruction_skill_count": 4, "source_instruction_parity_status": "NOT_COMPARED"},
+        {"skills": []},
+    )
+    assert parity["state"] == "UNEXPANDED"
+    assert parity["drifted"] == ["SKILL_DECLARATIONS_NOT_EXPANDED"]
+
+
+def test_declared_skill_count_must_match_catalog_and_never_hide_underexpansion() -> None:
+    docs = _documents()
+    snapshot = dict(docs[CATALOG_PATHS["instructions"]])
+    snapshot["total_skill_records"] = 1
+    docs[CATALOG_PATHS["instructions"]] = snapshot
+    with pytest.raises(HsoCatalogIntegrityError):
+        HsoCapabilityDiscoveryAdapter(FakeCatalogTransport(docs)).discover()
 
 
 def test_catalog_digest_or_repository_metadata_cannot_clear_license() -> None:
