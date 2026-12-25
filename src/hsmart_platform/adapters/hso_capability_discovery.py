@@ -14,7 +14,7 @@ from typing import Any, Mapping, Protocol, Sequence
 
 
 HSO_REPOSITORY = "hsaidno-cpu/Hypersystem-Orchestrator"
-HSO_CATALOG_REF = "9853bde6d8484b486aa4d163e65f834fa632410b"
+HSO_CATALOG_REF = "e02786dcb48706d93c6b735d218e0bbfd7e833e2"
 CATALOG_PATHS = {
     "plugins": "catalog/plugins.json",
     "repositories": "catalog/repositories.json",
@@ -55,6 +55,8 @@ class HsoCapabilityDiscoveryResult:
     observed_at: str
     plugin_count: int
     skill_count: int
+    declared_skill_count: int
+    unexpanded_skill_count: int
     descriptor_count: int
     runtime_capability_ids: tuple[str, ...]
     compatibility_edge_count: int
@@ -71,6 +73,8 @@ class HsoCapabilityDiscoveryResult:
             "counts": {
                 "plugins": self.plugin_count,
                 "skills": self.skill_count,
+                "declaredSkillRecords": self.declared_skill_count,
+                "unexpandedSkillDeclarations": self.unexpanded_skill_count,
                 "descriptors": self.descriptor_count,
             },
             "runtimeCapabilityIds": list(self.runtime_capability_ids),
@@ -155,8 +159,12 @@ def _parity(
     status = str(plugin.get("source_instruction_parity_status") or "NOT_COMPARED").upper()
 
     if declared != observed:
-        state = "DRIFT"
-        drifted = ["INSTRUCTION_SKILL_COUNT_MISMATCH"]
+        if observed == 0 and declared > 0:
+            state = "UNEXPANDED"
+            drifted = ["SKILL_DECLARATIONS_NOT_EXPANDED"]
+        else:
+            state = "DRIFT"
+            drifted = ["INSTRUCTION_SKILL_COUNT_MISMATCH"]
     elif status in {"MATCH", "PASS", "VERIFIED"}:
         state = "PASS"
         drifted = []
@@ -235,14 +243,39 @@ class HsoCapabilityDiscoveryAdapter:
         expected_plugins = plugins_doc.get("expected_plugin_count")
         if expected_plugins != len(plugins):
             raise HsoCatalogIntegrityError("expected_plugin_count does not match plugin records")
-        expected_skills = instructions_doc.get("total_skill_records")
+        declared_skills = instructions_doc.get("declared_skill_count", instructions_doc.get("total_skill_records"))
+        catalog_declared_skills = sum(
+            item.get("instruction_skill_count", 0)
+            for item in plugins.values()
+            if isinstance(item.get("instruction_skill_count", 0), int)
+        )
         actual_skills = sum(
             len(item.get("skills", []))
             for item in instruction_plugins.values()
             if isinstance(item.get("skills"), list)
         )
-        if not isinstance(expected_skills, int) or expected_skills != actual_skills:
-            raise HsoCatalogIntegrityError("total_skill_records does not match skill snapshot entries")
+        unexpanded_skills = declared_skills - actual_skills if isinstance(declared_skills, int) else -1
+        if not isinstance(declared_skills, int) or declared_skills < 0:
+            raise HsoCatalogIntegrityError("declared_skill_count must be a non-negative integer")
+        if declared_skills != instructions_doc.get("total_skill_records"):
+            raise HsoCatalogIntegrityError("legacy total_skill_records must equal declared_skill_count")
+        if declared_skills != catalog_declared_skills:
+            raise HsoCatalogIntegrityError("declared skill count does not match plugin catalog declarations")
+        if unexpanded_skills < 0:
+            raise HsoCatalogIntegrityError("nested skill metadata exceeds declared skill count")
+        if instructions_doc.get("nested_skill_metadata_count", actual_skills) != actual_skills:
+            raise HsoCatalogIntegrityError("nested_skill_metadata_count does not match expanded skill records")
+        if instructions_doc.get("unexpanded_skill_declarations", unexpanded_skills) != unexpanded_skills:
+            raise HsoCatalogIntegrityError("unexpanded_skill_declarations does not match declaration delta")
+        for key, plugin in plugins.items():
+            declared = plugin.get("instruction_skill_count")
+            group = instruction_plugins.get(key)
+            if not isinstance(group, Mapping):
+                raise HsoCatalogIntegrityError(f"missing instruction snapshot group for {key}")
+            group_count = group.get("skill_count", declared)
+            nested_count = len(group.get("skills", [])) if isinstance(group.get("skills"), list) else -1
+            if group_count != declared or nested_count < 0 or nested_count > declared:
+                raise HsoCatalogIntegrityError(f"instruction declaration accounting mismatch for {key}")
         if set(plugins) != set(instruction_plugins):
             raise HsoCatalogIntegrityError("plugin catalog and instruction snapshot identities do not match")
         if distribution_doc.get("plugin_count") != len(distributions):
@@ -322,6 +355,8 @@ class HsoCapabilityDiscoveryAdapter:
             observed_at=observed_at,
             plugin_count=len(plugins),
             skill_count=actual_skills,
+            declared_skill_count=declared_skills,
+            unexpanded_skill_count=unexpanded_skills,
             descriptor_count=len(descriptors),
             runtime_capability_ids=runtime_ids,
             compatibility_edge_count=len(integrations),
