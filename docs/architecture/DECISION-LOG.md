@@ -32,10 +32,16 @@ The acceptance establishes the internal KM 1 application-stack direction:
 **This approval does not select or procure a cloud provider, region, identity-provider vendor, KMS/secret-manager vendor, artifact-store vendor, public domain, paid service, production endpoint or spending ceiling.** Those choices remain deferred pending their own evidence and GOV-01 authorization.
 
 ADR-011 acceptance is also **not** KM 1 exit acceptance, proof of a deployed production system, or authorization to provision infrastructure. KM 1 exit remains subject to the exact implementation commit's CI, PostgreSQL integration/migration and assurance evidence, reproducibility requirements and a separate GOV-01 disposition.
-| ADR-011 | MVP application stack and infrastructure direction | Recommended baseline; formal acceptance pending team, security, operations, budget and accountable-role evidence |
-| ADR-012 | Open Vetta as a governed external development workbench; HSO owns the host adapter | Proposed — pending GOV-01 ratification |
-| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 (HSMART-GOV-DEC-2026-11-22-002) — internal KM1 technical baseline; provider/procurement choices deferred |
-| ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 — internal KM1 technical baseline; procurement and deployment deferred |
+### Historical transcriptions retained for provenance (not canonical decision-index rows)
+
+The following status transcriptions are retained as historical evidence. The canonical decision status is recorded only in the ADR index above and the linked detailed ADR.
+
+| Record class | ADR reference | Decision wording | Historical status transcription |
+|---|---|---|---|
+| Historical transcription | ADR-011 | MVP application stack and infrastructure direction | Recommended baseline; formal acceptance pending team, security, operations, budget and accountable-role evidence |
+| Historical transcription | ADR-012 | Open Vetta as a governed external development workbench; HSO owns the host adapter | Proposed — pending GOV-01 ratification |
+| Historical transcription | ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 (HSMART-GOV-DEC-2026-11-22-002) — internal KM1 technical baseline; provider/procurement choices deferred |
+| Historical transcription | ADR-011 | MVP application stack and infrastructure direction | Accepted by GOV-01 — internal KM1 technical baseline; procurement and deployment deferred |
 
 ## Recommended MVP direction
 
