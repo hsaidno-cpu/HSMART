@@ -47,7 +47,8 @@ jobs:
         run: python -m pip check
       - name: Apply database migrations
         run: alembic upgrade head
-      - name: Run application foundation and KM2 pilot tests
+      - name: Run KM2 pilot tests
+        run: python -m pytest -q tests/application/test_km2_pilot.py
       - name: Verify migration rollback and reapply
         run: |
           alembic downgrade base
