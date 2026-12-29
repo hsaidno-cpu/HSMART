@@ -103,3 +103,19 @@ Do not collapse `Subsurface Scattering` into emissive light. A tail lamp glowing
 ## Stop conditions
 
 Stop short of claiming completion when the renderer is unavailable, target engine/version is unknown, a required effect lacks a verified implementation path, asset rights are unclear, or host invocation evidence is absent. Return a ready-to-execute specification and list the exact missing boundary.
+
+
+## S3DM Realism Intelligence Framework routing (v0.2.0)
+
+Classify every scene/material request against the four groups and route only the necessary skills:
+
+- **Intrinsic / Object Reality:** `intrinsic-object-reality` for object geometry, mesh/topology, normals/bevels/thickness/displacement, physically based properties, texture-map semantics and macro/meso/micro microstructure.
+- **Extrinsic / Environmental Reality:** `extrinsic-environmental-reality` for direct/indirect lighting, GI, HDRI, light falloff/temperature, weather/context states, camera/lens/sensor behavior, renderer settings and color management.
+- **Supporting / Detail Generation:** `supporting-detail-generation` for Perlin/Voronoi/fBM/domain-warped procedural textures, authoring/scanning, UV/triplanar/UDIM/projection mapping, layer composition and weathering.
+- **Enabling / Engineering Infrastructure:** `enabling-engineering-infrastructure` for measured reference data, property/asset provenance, scale/color calibration, texture data constraints, renderer/pipeline dependencies, QA and performance benchmarks.
+
+Use the detailed S3DM-RIF-001 architecture and CAP-13–28 matrix. Retain CAP-01–12 unchanged as the first baseline. For each scene, make explicit which requirements are DOCUMENTED, IMPLEMENTED, TESTED, VERIFIED or HOST_VERIFIED. Do not infer execution from an instruction, plan, schema or image prompt.
+
+**Cross-group invariant:** a material profile must connect intrinsic material values and map semantics to supporting authoring/mapping operations, extrinsic context/camera/render conditions and enabling reference/QA evidence. Missing reference, scale, renderer feature support, asset rights or reproducibility inputs must be stated as TBD/BLOCKED rather than fabricated.
+
+The current package is skills/specification-only. Real renderer, scanning, AI reconstruction, camera-sensor simulation and automated image QA execution remain separate engineering work packages. HSO/HACP remains the single control plane.

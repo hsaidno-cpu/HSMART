@@ -1,0 +1,523 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hsaidno-cpu/HSMART/blob/main/plugins/s3dm-smart-3d-modeling/schemas/s3dm-realism-profile.schema.json",
+  "title": "S3DM Realism Profile",
+  "description": "Four-group scene/material realism profile. Specification only; execution requires verified adapters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "intrinsic",
+    "extrinsic",
+    "supporting",
+    "enabling",
+    "lifecycle"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subject": {
+      "type": "string"
+    },
+    "units": {
+      "enum": [
+        "METRIC",
+        "IMPERIAL",
+        "CUSTOM"
+      ]
+    },
+    "scaleReference": {
+      "type": "string"
+    },
+    "intrinsic": {
+      "type": "object",
+      "required": [
+        "geometry",
+        "material",
+        "microstructure"
+      ],
+      "properties": {
+        "geometry": {
+          "type": "object",
+          "required": [
+            "scale",
+            "detailLevels"
+          ],
+          "properties": {
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "type": "string"
+            },
+            "topologyChecks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "detailLevels": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "MACRO",
+                  "MESO",
+                  "MICRO"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "bevelRadius": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "displacementMode": {
+              "enum": [
+                "NONE",
+                "BUMP",
+                "TRUE_SHADER",
+                "GEOMETRY"
+              ]
+            }
+          }
+        },
+        "material": {
+          "type": "object",
+          "required": [
+            "shaderModel",
+            "maps"
+          ],
+          "properties": {
+            "shaderModel": {
+              "type": "string"
+            },
+            "baseColor": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 4
+            },
+            "roughness": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "metallic": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "ior": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "transmission": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "semantic",
+                  "asset",
+                  "colorSpace"
+                ],
+                "properties": {
+                  "semantic": {
+                    "enum": [
+                      "ALBEDO",
+                      "ROUGHNESS",
+                      "NORMAL",
+                      "HEIGHT",
+                      "DISPLACEMENT",
+                      "METALLIC",
+                      "AO",
+                      "OPACITY",
+                      "TRANSMISSION",
+                      "THICKNESS",
+                      "EMISSION",
+                      "COAT"
+                    ]
+                  },
+                  "asset": {
+                    "type": "string"
+                  },
+                  "colorSpace": {
+                    "enum": [
+                      "SRGB",
+                      "LINEAR",
+                      "NON_COLOR",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "uvSet": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tangentConvention": {
+                    "enum": [
+                      "OPENGL",
+                      "DIRECTX",
+                      "OBJECT",
+                      "WORLD",
+                      "NOT_APPLICABLE"
+                    ]
+                  },
+                  "channel": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bitDepth": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "microstructure": {
+          "type": "object",
+          "properties": {
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "macro": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "meso": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "micro": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "extrinsic": {
+      "type": "object",
+      "required": [
+        "environmentState",
+        "renderer",
+        "camera",
+        "colorManagement"
+      ],
+      "properties": {
+        "environmentState": {
+          "enum": [
+            "DRY",
+            "HUMID",
+            "RAIN",
+            "WET",
+            "POOLED_WATER",
+            "DUSTY",
+            "SNOW",
+            "FOG",
+            "POLLUTED",
+            "CUSTOM"
+          ]
+        },
+        "lightingProfile": {
+          "type": "string"
+        },
+        "weatherParameters": {
+          "type": "object"
+        },
+        "renderer": {
+          "type": "object",
+          "required": [
+            "engine",
+            "version"
+          ],
+          "properties": {
+            "engine": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "featureLimitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "properties": {
+            "focalLengthMm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "apertureFstop": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "focusDistanceM": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "exposureEv": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "shutterSeconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "sensorModel": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "colorManagement": {
+          "type": "object",
+          "required": [
+            "workingSpace",
+            "viewTransform",
+            "outputSpace"
+          ],
+          "properties": {
+            "workingSpace": {
+              "type": "string"
+            },
+            "viewTransform": {
+              "enum": [
+                "ACES",
+                "AGX",
+                "OTHER",
+                "UNSET"
+              ]
+            },
+            "ocioConfig": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "outputSpace": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "supporting": {
+      "type": "object",
+      "properties": {
+        "proceduralAlgorithms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mappingMethods": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "UV",
+              "TRIPLANAR",
+              "BOX",
+              "CUBIC",
+              "SPHERICAL",
+              "CYLINDRICAL",
+              "WORLD",
+              "OBJECT",
+              "UDIM",
+              "PROJECTION"
+            ]
+          }
+        },
+        "materialLayers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ]
+        },
+        "authoringTools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "enabling": {
+      "type": "object",
+      "properties": {
+        "referenceSources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "rightsStatus"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "rightsStatus": {
+                "enum": [
+                  "CLEARED",
+                  "RESTRICTED",
+                  "UNKNOWN"
+                ]
+              },
+              "calibration": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-fA-F0-9]{64}$"
+              }
+            }
+          }
+        },
+        "textureBudget": {
+          "type": "object",
+          "properties": {
+            "maxResolution": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "texelDensity": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0
+            },
+            "bitDepth": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "formats": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "qaRequirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "benchmarkId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "lifecycle": {
+      "enum": [
+        "ASSERTED",
+        "DOCUMENTED",
+        "IMPLEMENTED",
+        "TESTED",
+        "VERIFIED",
+        "HOST_VERIFIED"
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+# S3DM Advanced Capability Matrix — CAP-13 to CAP-28
+
+This extension supplements `capability-matrix.md`, which retains the original CAP-01 to CAP-12 baseline. All entries below are **DOCUMENTED** requirements until implementation and evidence establish a higher lifecycle state.
+
+| ID | Capability | Expected behavior | Dependencies / constraints | Principal failure modes | Acceptance fixture |
+|---|---|---|---|---|---|
+| S3DM-CAP-13 | Advanced Procedural Material Layering | Compose physically meaningful material/coating/weather layers with independent masks and blend rules. | Layer order, mask semantics, shader support, seed and scale. | Layer stack changes energy response, double-counting roughness, non-reproducible masks. | BM-08 layered painted metal/concrete |
+| S3DM-CAP-14 | Photogrammetry & Material Scanning | Reconstruct surface geometry and texture/material references from authorized multi-view or scan data. | Camera calibration, scale, lighting cross-polarization where available, rights and capture metadata. | Scale drift, baked lighting, incomplete coverage, source-rights gap. | BM-09 calibrated scanned stone/wood patch |
+| S3DM-CAP-15 | Triplanar & Seamless Mapping | Project textures across geometry with reduced UV seam dependence. | Object/world coordinate consistency, blend sharpness, scale, normal basis. | Axis-transition artifacts, texture stretching, inconsistent object scale. | BM-10 UV-free rock/architectural corner |
+| S3DM-CAP-16 | Microfacet & Anisotropic Shading | Represent directional microfacet response such as brushed metal and fibres. | Tangent direction, roughness axes, shader model and renderer compatibility. | Rotated highlights, discontinuous tangents, incorrect metal response. | BM-11 brushed aluminium cylinder |
+| S3DM-CAP-17 | Thin-Film Interference | Approximate or simulate wavelength-dependent color from thin coatings, oil films or bubbles. | Film thickness, refractive indices, view/light angle and spectral approximation method. | Rainbow effect used decoratively without physical scale; renderer approximation mismatch. | BM-12 thin-film coating angle sweep |
+| S3DM-CAP-18 | Weathering Simulation | Apply context- and exposure-aware weathering across time or environmental states. | Material class, exposure, gravity, water flow, shelter, UV and state parameters. | Uniform random aging, impossible flow, non-repeatable state. | BM-13 dry/rain/sun-exposed material states |
+| S3DM-CAP-19 | Dirt & Dust Accumulation | Accumulate dirt/dust using geometry, contact, gravity and exposure masks. | Curvature/normal/position, gravity vector, occlusion and procedural seed. | Floating dirt, upside-down accumulation, over-uniform coating. | BM-14 ledge/crevice/dust accumulation |
+| S3DM-CAP-20 | Edge Wear & Surface Damage | Create chipped paint, exposed substrate, abrasion and localized damage. | Edge curvature, material stack, wear direction and scale. | Identical edge masks everywhere, impossible substrate reveal, excessive bevel dependence. | BM-15 painted metal edge-wear sample |
+| S3DM-CAP-21 | Realistic Water System | Model films, droplets, puddles and ripples with coherent reflection/refraction. | IOR, thickness, geometry, surface tension approximation, lighting and renderer paths. | Water represented only by dark color, scale-inconsistent ripples, unsupported caustics. | BM-16 wet asphalt/puddle/drop sequence |
+| S3DM-CAP-22 | Subsurface Material Profiling | Calibrate SSS/transmission by material category, scale, thickness and color. | BSSRDF model, radius units, closed mesh, renderer sample quality. | Wax/plastic appearance, over-scattering, confusing emission and SSS. | BM-17 leaf/wax/skin-like neutral samples |
+| S3DM-CAP-23 | Spectral / Advanced Optical Effects | Provide bounded spectral or wavelength-sensitive approximations for selected optical behavior. | Spectral data/model, renderer support and high compute cost. | False spectral precision, unstable fireflies, incompatible RGB pipeline. | BM-18 wavelength-sensitive prism/coating test |
+| S3DM-CAP-24 | Camera Sensor Simulation | Approximate sensor response, noise, clipping, dynamic range, shutter and lens behavior. | Sensor model, ISO/exposure, color response, shutter and output pipeline. | Stacking effects twice, incorrect noise scale, color pipeline mismatch. | BM-19 calibrated exposure/noise chart |
+| S3DM-CAP-25 | Material Reference Matching | Fit material parameters to calibrated image/scan/reference under known illumination. | Reference calibration, known lighting/camera, parameter bounds and objective metric. | Non-identifiable parameters, fitting lighting into albedo, overfit to one view. | BM-20 multi-angle calibrated material set |
+| S3DM-CAP-26 | Procedural Asset Instancing | Generate repeatable, diverse asset populations with placement, variation and LOD. | Stable seeds/IDs, collision/overlap rules, density and memory budget. | Duplicate distributions, intersections, visible repetition, unstable IDs. | BM-21 street/foliage/facade population |
+| S3DM-CAP-27 | AI Material Reconstruction | Propose material maps/parameters from authorized images or scans with confidence and provenance. | Training/inference model, reference rights, scale/lighting assumptions, human review. | Hallucinated channels, baked shadows, uncalibrated IOR, unsupported confidence. | BM-22 held-out material reconstruction set |
+| S3DM-CAP-28 | Automated Material QA | Detect channel errors, UV defects, scale inconsistencies, map artifacts and material-response anomalies. | Validation rules, renderer preview, fixture baselines and defect thresholds. | False positives/negatives, heuristic mistaken for physical proof, unbounded auto-fix. | BM-23 channel/UV/material regression suite |
+
+## Capability-state rules
+
+- `DOCUMENTED`: requirements and intended method are written and traceable.
+- `IMPLEMENTED`: executable code or a reproducible host workflow exists in the named source revision.
+- `TESTED`: a named test has actually run against an exact revision/build.
+- `VERIFIED`: results and evidence have been reviewed against acceptance criteria.
+- `HOST_VERIFIED`: the target host successfully invoked the capability and read back actual outputs/receipts.
+
+The current 0.2.0 package adds documentation, skill instructions, a profile schema and package-contract checks only. It does not implement a Blender adapter, execute a renderer, reconstruct materials with AI, or run image QA against a rendered output.

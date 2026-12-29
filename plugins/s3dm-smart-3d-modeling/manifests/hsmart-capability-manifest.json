@@ -4,10 +4,10 @@
   "metadata": {
     "id": "hsmart:s3dm:smart-3d-modeling",
     "name": "S3DM Smart 3D Modeling & Photorealistic Rendering Engine",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "publisher": "hsaidno-cpu",
     "namespace": "s3dm",
-    "description": "Specialist capability for procedural 3D geometry, PBR material mapping, displacement, optical effects, lighting, atmosphere, reflections, emissive post-processing and color-managed rendering workflows.",
+    "description": "Four-group realism intelligence for geometry, PBR physics, texture microstructure, environmental/camera realism, procedural authoring, material scanning, renderer workflows and evidence-based QA.",
     "tags": [
       "3d",
       "modeling",
@@ -15,7 +15,12 @@
       "procedural",
       "pbr",
       "rendering",
-      "blender"
+      "blender",
+      "photogrammetry",
+      "material-scanning",
+      "weathering",
+      "texture-qa",
+      "camera-optics"
     ],
     "homepage": "https://github.com/hsaidno-cpu/HSMART/tree/main/plugins/s3dm-smart-3d-modeling",
     "license": "Apache-2.0"

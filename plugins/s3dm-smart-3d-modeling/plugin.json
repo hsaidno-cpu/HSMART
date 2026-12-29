@@ -4,19 +4,19 @@
     "email": "harysaidno@gmail.com",
     "name": "Hary Saidno"
   },
-  "description": "A specialist skill pack for physically based 3D scene design, procedural modeling, PBR materials, lighting, optics, atmosphere, color management and renderer-ready QA.",
+  "description": "A specialist framework for physically based 3D scene design, context-aware materials, photorealistic rendering workflows and evidence-based QA.",
   "extensions": {
     "com.openai": {
       "interface": {
         "capabilities": [],
         "category": "Creativity",
         "defaultPrompt": [
-          "Design a physically based 3D scene and renderer-ready workflow.",
-          "Build a photorealistic material, lighting and rendering specification."
+          "Design a physically based 3D scene using S3DM's four-group realism framework.",
+          "Build a photorealistic material, environmental, camera and rendering specification."
         ],
         "developerName": "Hary Saidno",
         "displayName": "S3DM 3D Modeling Studio",
-        "longDescription": "Specialist workflows for physically based 3D modeling and photorealistic visualization. Decomposes scenes into procedural geometry, PBR material maps, displacement, optics, shadows, water caustics, subsurface effects, reflections, volumetrics, emissive post-processing and color management. Produces scene plans, node-graph recipes, renderer contracts and evidence-based QA. Blender 5.2 LTS is the initial production baseline. This skills-only package does not bundle or launch a renderer; a separately verified Blender/runtime adapter is required for actual scene execution and rendering.",
+        "longDescription": "Four-group realism intelligence for 3D geometry, PBR material physics, texture-map semantics, microstructure, environment-aware materials, camera optics, rendering, texture authoring and evidence-based QA. Includes 28 documented capabilities and 13 specialist/master skills. Blender 5.2 LTS is the initial reference baseline. This skills/specification-only package does not bundle or launch a renderer; an independently verified Blender/runtime adapter is required for actual scene execution and rendering.",
         "shortDescription": "Photoreal 3D workflows"
       }
     }
@@ -30,10 +30,16 @@
     "shader",
     "lighting",
     "blender",
-    "visualization"
+    "visualization",
+    "photogrammetry",
+    "material-scanning",
+    "weathering",
+    "triplanar-mapping",
+    "texture-qa",
+    "camera-optics"
   ],
   "license": "Apache-2.0",
   "name": "s3dm-smart-3d-modeling",
   "repository": "https://github.com/hsaidno-cpu/HSMART",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
