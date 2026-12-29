@@ -1,0 +1,41 @@
+{
+  "interface": {
+    "capabilities": [],
+    "category": "Creativity",
+    "defaultPrompt": [
+      "Design a physically based 3D scene using S3DM's four-group realism framework.",
+      "Build a photorealistic material, environmental, camera and rendering specification."
+    ],
+    "developerName": "Hary Saidno",
+    "displayName": "S3DM 3D Modeling Studio",
+    "longDescription": "Four-group realism intelligence for 3D geometry, PBR material physics, texture-map semantics, microstructure, environment-aware materials, camera optics, rendering, texture authoring and evidence-based QA. Includes 28 documented capabilities and 13 specialist/master skills. Blender 5.2 LTS is the initial reference baseline. This skills/specification-only package does not bundle or launch a renderer; an independently verified Blender/runtime adapter is required for actual scene execution and rendering.",
+    "shortDescription": "Photoreal 3D workflows"
+  },
+  "name": "s3dm-smart-3d-modeling",
+  "version": "0.2.0",
+  "description": "A specialist framework for physically based 3D scene design, context-aware materials, photorealistic rendering workflows and evidence-based QA.",
+  "author": {
+    "name": "Hary Saidno",
+    "email": "harysaidno@gmail.com"
+  },
+  "keywords": [
+    "3d-modeling",
+    "photorealistic-rendering",
+    "procedural-geometry",
+    "pbr",
+    "materials",
+    "shader",
+    "lighting",
+    "blender",
+    "visualization",
+    "photogrammetry",
+    "material-scanning",
+    "weathering",
+    "triplanar-mapping",
+    "texture-qa",
+    "camera-optics"
+  ],
+  "repository": "https://github.com/hsaidno-cpu/HSMART",
+  "license": "Apache-2.0",
+  "skills": "./skills"
+}

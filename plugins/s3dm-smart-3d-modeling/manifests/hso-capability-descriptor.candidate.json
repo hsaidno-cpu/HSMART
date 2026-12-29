@@ -4,7 +4,7 @@
   "identity": {
     "displayName": "S3DM Smart 3D Modeling",
     "kind": "PLUGIN",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "ownership": {
     "ownerSystem": "HSMART",
@@ -12,7 +12,7 @@
   },
   "source": {
     "repository": "https://github.com/hsaidno-cpu/HSMART",
-    "ref": "refs/heads/feat/s3dm-smart-3d-modeling-20261229",
+    "ref": "refs/heads/feat/s3dm-realism-intelligence-framework-20261229",
     "commitSha": null,
     "contentDigest": null,
     "state": "CANDIDATE"
@@ -24,7 +24,7 @@
   },
   "instructionParity": {
     "state": "NOT_COMPARED",
-    "sourceFileCount": 9,
+    "sourceFileCount": 13,
     "comparedFileCount": 0,
     "driftedFiles": []
   },
@@ -43,15 +43,15 @@
   "eligibility": {
     "state": "BLOCKED",
     "policyVersion": "UEDE-HSO-CAPABILITY-DESCRIPTOR-1.0.0",
-    "evaluatedAt": "2026-12-29T13:13:00+08:00",
+    "evaluatedAt": "2026-12-29T18:00:00+08:00",
     "blockers": [
       "DEDICATED_PLUGIN_SOURCE_REPOSITORY_NOT_RECONCILED",
       "RENDERER_ADAPTER_NOT_IMPLEMENTED",
       "HOST_ACTIVATION_NOT_RUN",
       "REAL_RENDER_INVOCATION_NOT_RUN",
-      "CONTRACT_TESTS_NOT_CONFIGURED",
+      "RENDER_BENCHMARKS_NOT_RUN",
       "INDEPENDENT_REVIEW_NOT_RUN"
     ]
   },
-  "observedAt": "2026-12-29T13:13:00+08:00"
+  "observedAt": "2026-12-29T18:00:00+08:00"
 }

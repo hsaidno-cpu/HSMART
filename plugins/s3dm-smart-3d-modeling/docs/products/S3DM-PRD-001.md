@@ -1,7 +1,7 @@
 # S3DM — Smart 3D Modeling & Photorealistic Rendering Engine
 
 > **Document ID:** S3DM-PRD-001  
-> **Version:** 0.1.0-DRAFT  
+> **Version:** 0.2.0-DRAFT  
 > **Prepared:** 29 December 2026 (Asia/Makassar)  
 > **Document status:** DRAFT  
 > **Readiness:** HOLD — NOT READY FOR BUILDER / RENDERER IMPLEMENTATION  
@@ -442,3 +442,87 @@ Update this section only with exact source revisions and evidence. Preserve fail
 ## 16. Change log
 
 - **2026-12-29 — v0.1.0-DRAFT:** Initial S3DM product definition; 12 capability mapping; master/specialist skill taxonomy; scene and render job schemas; HSO boundary; staged roadmap; provisional benchmark design. No runtime acceptance or production readiness implied.
+
+
+## 17. S3DM Realism Intelligence Framework — Addendum v0.2.0-DRAFT
+
+This addendum expands the initial 12 visual capabilities to 28 documented capabilities and establishes the four-group S3DM Realism Intelligence Framework. It supersedes the initial capability count as the current planned scope while preserving the 12-capability v0.1 baseline and its history. This is a specification and skill-taxonomy extension, not renderer implementation evidence.
+
+### 17.1 Four-group architecture
+
+| Group | Architecture name | Scope |
+|---|---|---|
+| 01 — Intrinsic | Object Reality | Geometry, topology, normals, bevel/chamfer, subdivision, thickness, displacement, physical material properties, texture-map semantics and macro/meso/micro surface structure. |
+| 02 — Extrinsic | Environmental Reality | Direct/indirect lighting, GI, area/HDRI lighting, shadows, weather/environment, camera/lens/sensor behavior, rendering and color management. |
+| 03 — Supporting | Detail Generation | Procedural texture algorithms, texture authoring/scanning, UV/triplanar/UDIM/projection mapping, material layering and weathering. |
+| 04 — Enabling | Engineering Infrastructure | Physical references, asset/property data, calibration, software/render pipeline, texture data governance, QA and benchmarks. |
+
+Classification is an S3DM operational taxonomy, not a claimed universal industry standard. See `docs/S3DM-REALISM-INTELLIGENCE-FRAMEWORK.md` for the full technical architecture.
+
+### 17.2 Intrinsic requirements
+
+- Geometry anatomy uses primary, secondary and tertiary detail, topology, surface normals, bevel/chamfer, smooth shading, subdivision, physical thickness and explicitly selected bump/shader/geometry displacement.
+- Material identity includes Base Color/Albedo, Roughness, Metallic, Specular/IOR, Normal, Bump, Height/Displacement, Transmission, SSS, Coat/Clearcoat, Sheen, Anisotropy, Emission and Alpha/Opacity.
+- Texture channels are semantic data. Normal is not displacement; roughness is not opacity; AO is not GI; dynamically lit albedo must not contain baked shadows/reflections.
+- Data textures require explicit color-space/channel semantics (e.g. Blender `Non-Color`), UV/tangent convention, bit depth, provenance and digest.
+- Macro, meso and micro detail must be scale-calibrated to asset dimensions and camera distance.
+
+### 17.3 Extrinsic requirements
+
+- Lighting profiles cover direct/indirect illumination, GI, area lights, HDRI, soft/contact shadows, ambient contribution, light bounces/falloff, color temperature and caustics.
+- Context-aware environment profiles cover rain, humidity, dust, snow/ice, heat, wind, fog, pollution, sunlight/UV and oxidation.
+- Context-Aware Material System (CAMS) preserves stable material identity and applies reproducible, separately controlled layers for dry, damp, wet, rainy, pooled-water, dusty or snow-covered contexts.
+- Camera profiles cover focal length, aperture, DOF, focus distance, perspective/lens distortion, chromatic aberration, exposure, shutter, motion blur, sensor response and vignetting.
+- Render profiles cover path/ray tracing, sampling/adaptive sampling, denoising, reflection/refraction, shadows, volumes, GI, tone mapping, HDR, grading and compositing.
+- ACES/ACEScg and AgX are separate workflows. Record OCIO config, working space, view transform, exposure and output color space. Higher sample counts reduce stochastic noise but do not correct incorrect materials, geometry or lighting.
+
+### 17.4 Supporting and enabling requirements
+
+Supporting capabilities include Perlin-style noise, Voronoi/cellular, fBM, Musgrave-style fractals, wave, domain warping, seeded random distribution and layered noise; procedural/hand-painted/scanned texture authoring; PBR conversion, material blending, decals, baking and mask generation; UV, triplanar, box/cubic, spherical/cylindrical, world/object coordinates, UDIM and projection mapping; layered coatings, dirt, dust, moisture, rust, corrosion, paint damage, biological growth and wear.
+
+Enabling capabilities include real-world material references, property/IOR/roughness data, photogrammetry and surface scanning, physical scale and color calibration; modular modeling/shader/texture/material/render/compositor/asset/scene/queue/adapter/API infrastructure; resolution, texel density, compression, mipmapping, bit depth, format, color-space and version management; plus material, UV, normal, roughness, scale, renderer, color, reproducibility, visual-defect and performance QA.
+
+### 17.5 Advanced capability extension
+
+The original CAP-01 to CAP-12 remain the baseline. The following 16 are added:
+
+| ID | Capability | Initial priority |
+|---|---|---|
+| S3DM-CAP-13 | Advanced Procedural Material Layering | Phase 2 |
+| S3DM-CAP-14 | Photogrammetry & Material Scanning | Phase 2 |
+| S3DM-CAP-15 | Triplanar & Seamless Mapping | Phase 1–2 |
+| S3DM-CAP-16 | Microfacet & Anisotropic Shading | Phase 2–3 |
+| S3DM-CAP-17 | Thin-Film Interference | Phase 3 / R&D |
+| S3DM-CAP-18 | Weathering Simulation | Phase 2 |
+| S3DM-CAP-19 | Dirt & Dust Accumulation | Phase 2 |
+| S3DM-CAP-20 | Edge Wear & Surface Damage | Phase 2 |
+| S3DM-CAP-21 | Realistic Water System | Phase 3 |
+| S3DM-CAP-22 | Subsurface Material Profiling | Phase 3 |
+| S3DM-CAP-23 | Spectral / Advanced Optical Effects | Phase 3 / R&D |
+| S3DM-CAP-24 | Camera Sensor Simulation | Phase 4 / R&D |
+| S3DM-CAP-25 | Material Reference Matching | Phase 2–5 |
+| S3DM-CAP-26 | Procedural Asset Instancing | Phase 1–2 |
+| S3DM-CAP-27 | AI Material Reconstruction | Phase 5 / R&D |
+| S3DM-CAP-28 | Automated Material QA | Phase 5 |
+
+Dependencies, failure modes and acceptance fixtures are defined in `references/advanced-capability-matrix.md`.
+
+### 17.6 Realism quality model
+
+`R = f(G, M, T, L, E, C, Q)` is a conceptual decomposition for Geometry Accuracy, Material Physics, Texture Fidelity, Lighting Accuracy, Environmental Consistency, Camera/Color Management and Rendering/Validation Quality. It is not a physical equation, linear scoring formula or measured quality claim.
+
+### 17.7 Revised skill anatomy
+
+The package grows from 9 to 13 Agent Skills: `s3dm-master-workflow`, four framework skills (`intrinsic-object-reality`, `extrinsic-environmental-reality`, `supporting-detail-generation`, `enabling-engineering-infrastructure`) and the eight original technical specialists. Framework skills define subskills INTR-01..04, EXT-01..04, SUP-01..04 and ENB-01..04; technical specialist skills remain complementary and are not duplicated.
+
+### 17.8 Priority roadmap
+
+1. **Phase 1 — Material Foundation:** real scale, geometry/topology, PBR, UV, normal, roughness, displacement and seeded procedural textures.
+2. **Phase 2 — Surface Intelligence:** layering, microstructure, scan-based materials, mapping, weathering, dirt, corrosion and edge wear.
+3. **Phase 3 — Optical & Environmental Realism:** refraction, SSS, caustics, reflections, water, soft shadows and volumetrics.
+4. **Phase 4 — Rendering & Visual Fidelity:** GI, sampling, denoising, camera simulation, ACES/AgX, HDR and compositing.
+5. **Phase 5 — Intelligence & Automation:** material reconstruction, procedural scene generation, automated QA and HSO-governed adapter/dispatch.
+
+### 17.9 Validation and evidence boundary
+
+The v0.2.0 package adds four framework skills, capability documentation, a realism-profile JSON Schema and package-contract tests. These artifacts prove documentation/package coverage only. They do not prove executable renderer capability, actual asset creation, AI reconstruction, sensor simulation, automated image QA, host invocation or benchmark success. HSO/HACP remains the sole control plane and S3DM's HSO candidate remains BLOCKED until source lineage, adapter, host invocation, runtime evidence, benchmarks and review requirements are satisfied.
