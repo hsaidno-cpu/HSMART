@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.hsmart.example/s3dm/scene-plan.schema.json",
+  "title": "S3DM Scene Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scene_id",
+    "purpose",
+    "units",
+    "renderer_profile",
+    "camera",
+    "resolution",
+    "seed",
+    "capabilities",
+    "assets",
+    "deliverables"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "scene_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]{2,63}$"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "scale_to_meters"
+      ],
+      "properties": {
+        "system": {
+          "enum": [
+            "METRIC",
+            "IMPERIAL",
+            "NONE"
+          ]
+        },
+        "scale_to_meters": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "renderer_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "version",
+        "quality_tier"
+      ],
+      "properties": {
+        "engine": {
+          "enum": [
+            "BLENDER_CYCLES",
+            "BLENDER_EEVEE",
+            "EXTERNAL"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quality_tier": {
+          "enum": [
+            "PREVIEW",
+            "LOOKDEV",
+            "FINAL"
+          ]
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projection",
+        "resolution_width",
+        "resolution_height"
+      ],
+      "properties": {
+        "projection": {
+          "enum": [
+            "PERSP",
+            "ORTHO",
+            "PANORAMA"
+          ]
+        },
+        "resolution_width": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "resolution_height": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "focal_length_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sensor_width_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "format"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "format": {
+          "enum": [
+            "PNG",
+            "TIFF",
+            "OPENEXR",
+            "JPEG"
+          ]
+        },
+        "bit_depth": {
+          "enum": [
+            8,
+            16,
+            32
+          ]
+        }
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "S3DM-CAP-01",
+          "S3DM-CAP-02",
+          "S3DM-CAP-03",
+          "S3DM-CAP-04",
+          "S3DM-CAP-05",
+          "S3DM-CAP-06",
+          "S3DM-CAP-07",
+          "S3DM-CAP-08",
+          "S3DM-CAP-09",
+          "S3DM-CAP-10",
+          "S3DM-CAP-11",
+          "S3DM-CAP-12"
+        ]
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "uri",
+          "license_state"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "license_state": {
+            "enum": [
+              "CLEARED",
+              "RESTRICTED",
+              "UNDECLARED",
+              "BLOCKED"
+            ]
+          }
+        }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

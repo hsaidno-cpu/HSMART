@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "capabilityId": "hsmart:s3dm:smart-3d-modeling",
+  "identity": {
+    "displayName": "S3DM Smart 3D Modeling",
+    "kind": "PLUGIN",
+    "version": "0.1.0"
+  },
+  "ownership": {
+    "ownerSystem": "HSMART",
+    "ownerReference": "https://github.com/hsaidno-cpu/HSMART/tree/main/plugins/s3dm-smart-3d-modeling"
+  },
+  "source": {
+    "repository": "https://github.com/hsaidno-cpu/HSMART",
+    "ref": "refs/heads/feat/s3dm-smart-3d-modeling-20261229",
+    "commitSha": null,
+    "contentDigest": null,
+    "state": "CANDIDATE"
+  },
+  "rights": {
+    "state": "CLEARED",
+    "license": "Apache-2.0",
+    "distributionAllowed": true
+  },
+  "instructionParity": {
+    "state": "NOT_COMPARED",
+    "sourceFileCount": 9,
+    "comparedFileCount": 0,
+    "driftedFiles": []
+  },
+  "interface": {
+    "protocol": "NONE",
+    "contractVersion": null,
+    "contractTestState": "NOT_CONFIGURED"
+  },
+  "hostRuntime": {
+    "hostId": null,
+    "activationState": "NOT_CONFIGURED",
+    "invocationState": "NOT_CONFIGURED",
+    "evidenceReference": null
+  },
+  "permissions": [],
+  "eligibility": {
+    "state": "BLOCKED",
+    "policyVersion": "UEDE-HSO-CAPABILITY-DESCRIPTOR-1.0.0",
+    "evaluatedAt": "2026-12-29T13:13:00+08:00",
+    "blockers": [
+      "DEDICATED_PLUGIN_SOURCE_REPOSITORY_NOT_RECONCILED",
+      "RENDERER_ADAPTER_NOT_IMPLEMENTED",
+      "HOST_ACTIVATION_NOT_RUN",
+      "REAL_RENDER_INVOCATION_NOT_RUN",
+      "CONTRACT_TESTS_NOT_CONFIGURED",
+      "INDEPENDENT_REVIEW_NOT_RUN"
+    ]
+  },
+  "observedAt": "2026-12-29T13:13:00+08:00"
+}
