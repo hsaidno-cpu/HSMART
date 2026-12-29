@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.1.0",
+  "scene_id": "S3DM-WET-STREET-001",
+  "purpose": "Facade and wet-asphalt reference scene for capability verification.",
+  "units": {
+    "system": "METRIC",
+    "scale_to_meters": 1.0
+  },
+  "renderer_profile": {
+    "engine": "BLENDER_CYCLES",
+    "version": "5.2 LTS",
+    "quality_tier": "LOOKDEV"
+  },
+  "camera": {
+    "projection": "PERSP",
+    "resolution_width": 1920,
+    "resolution_height": 1080,
+    "focal_length_mm": 35,
+    "sensor_width_mm": 36
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "format": "OPENEXR",
+    "bit_depth": 16
+  },
+  "seed": 42017,
+  "capabilities": [
+    "S3DM-CAP-01",
+    "S3DM-CAP-02",
+    "S3DM-CAP-03",
+    "S3DM-CAP-04",
+    "S3DM-CAP-05",
+    "S3DM-CAP-06",
+    "S3DM-CAP-07",
+    "S3DM-CAP-08",
+    "S3DM-CAP-09",
+    "S3DM-CAP-10",
+    "S3DM-CAP-11",
+    "S3DM-CAP-12"
+  ],
+  "assets": [],
+  "deliverables": [
+    "scene-graph.json",
+    "material-register.json",
+    "render.exr",
+    "benchmark.json",
+    "execution-receipt.json"
+  ]
+}

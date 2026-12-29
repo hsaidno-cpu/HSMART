@@ -1,0 +1,79 @@
+{
+  "apiVersion": "hsmart.io/v1",
+  "kind": "Plugin",
+  "metadata": {
+    "id": "hsmart:s3dm:smart-3d-modeling",
+    "name": "S3DM Smart 3D Modeling & Photorealistic Rendering Engine",
+    "version": "0.1.0",
+    "publisher": "hsaidno-cpu",
+    "namespace": "s3dm",
+    "description": "Specialist capability for procedural 3D geometry, PBR material mapping, displacement, optical effects, lighting, atmosphere, reflections, emissive post-processing and color-managed rendering workflows.",
+    "tags": [
+      "3d",
+      "modeling",
+      "photorealism",
+      "procedural",
+      "pbr",
+      "rendering",
+      "blender"
+    ],
+    "homepage": "https://github.com/hsaidno-cpu/HSMART/tree/main/plugins/s3dm-smart-3d-modeling",
+    "license": "Apache-2.0"
+  },
+  "spec": {
+    "capabilityType": "plugin",
+    "interfaces": [
+      {
+        "protocol": "native",
+        "schemaRef": "schemas/s3dm-scene-plan.schema.json",
+        "entrypoint": "skills/s3dm-master-workflow/SKILL.md"
+      }
+    ],
+    "runtime": {
+      "mode": "client-side",
+      "supportedExecutionTypes": [
+        "assistant_skill_specification",
+        "renderer_job_planning"
+      ],
+      "resourceProfile": {
+        "cpuMilli": 100,
+        "memoryMiB": 64,
+        "timeoutSeconds": 30
+      }
+    },
+    "dependencies": [
+      {
+        "id": "blender",
+        "versionRange": ">=5.2.0",
+        "optional": true
+      }
+    ],
+    "permissions": [],
+    "synchronization": {
+      "channel": "development",
+      "policy": "pinned",
+      "minimumApproval": "explicit-owner"
+    },
+    "compatibility": {
+      "platforms": [
+        "ChatGPT plugin skills host"
+      ],
+      "adapters": [
+        "none-verified"
+      ],
+      "protocolVersions": [
+        "agent-plugins-1.0",
+        "hsmart.io/v1"
+      ]
+    },
+    "security": {
+      "artifactSignatureRequired": true,
+      "sandboxRequired": true,
+      "networkEgress": "none",
+      "dataClassification": "internal"
+    },
+    "lifecycle": {
+      "status": "draft"
+    }
+  }
+}
